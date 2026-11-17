@@ -5,31 +5,82 @@
 
 @section('content')
 <div class="flex items-center justify-between mb-6">
-    
     <h1 class="text-2xl font-extrabold text-slate-900">Dashboard</h1>
-    @if(session('success'))
-        <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-            <div class="font-extrabold text-emerald-700">Sukses</div>
-            <div class="text-sm mt-1 text-emerald-700">
-                {{ session('success') }}
-            </div>
-        </div>
-    @endif
-    <form method="POST"
-          action="{{ route('admin.system.clear-cache') }}"
-          onsubmit="return confirm('Bersihkan cache sekarang?')">
-        @csrf
 
-        <button type="submit"
-                class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-extrabold text-white transition"
-                style="background:#ef4444"
-                onmouseover="this.style.background='#dc2626'"
-                onmouseout="this.style.background='#ef4444'">
+    {{-- Clear Cache Button with Alpine Modal --}}
+    <div x-data="{ openClearModal: false }"
+         x-init="$watch('openClearModal', val => { if(val && window.lucide) $nextTick(() => lucide.createIcons()) })">
+        <button type="button"
+                @click="openClearModal = true"
+                class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-extrabold text-white transition bg-red-500 hover:bg-red-600">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             Clear Cache
         </button>
-    </form>
+
+        {{-- Alpine Modal Konfirmasi (Tanpa native confirm/alert & tanpa emoji) --}}
+        <div x-show="openClearModal"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            
+            <div @click.away="openClearModal = false"
+                 class="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl border border-slate-200">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-200 grid place-items-center text-red-600">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Konfirmasi Pembersihan Cache</h3>
+                        <p class="text-xs text-slate-500">Tindakan ini akan mengosongkan cache aplikasi, view, dan konfigurasi.</p>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-6">
+                    Apakah Anda yakin ingin membersihkan seluruh cache sistem sekarang?
+                </p>
+
+                <div class="flex items-center justify-end gap-3">
+                    <button type="button"
+                            @click="openClearModal = false"
+                            class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+
+                    <form method="POST" action="{{ route('admin.system.clear-cache') }}">
+                        @csrf
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-red-600 text-sm font-bold text-white hover:bg-red-700 transition">
+                            Ya, Bersihkan Cache
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@if(session('success'))
+    <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        <div class="font-extrabold text-emerald-700">Sukses</div>
+        <div class="text-sm mt-1 text-emerald-700">
+            {{ session('success') }}
+        </div>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+        <div class="font-extrabold text-rose-700">Gagal</div>
+        <div class="text-sm mt-1 text-rose-700">
+            {{ session('error') }}
+        </div>
+    </div>
+@endif
 
     {{-- TOP STATS --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
