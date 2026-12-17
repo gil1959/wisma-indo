@@ -17,3 +17,10 @@ yarn-error.log
 error_log
 index.php
 .htaccess
+
+/.agents
+/.user.ini
+/php.ini
+/public/storage_old_backup
+error_log*
+laravel_boot.log
