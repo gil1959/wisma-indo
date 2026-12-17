@@ -11,7 +11,7 @@ class ArticleController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Article::where('is_published', true)->latest();
+        $query = Article::with('category')->where('is_published', true)->latest();
         
         if ($request->has('category') && $request->category != '') {
             $category = ArticleCategory::where('slug', $request->category)->first();
@@ -26,19 +26,20 @@ class ArticleController extends Controller
 
         $articles = $query->paginate(9)->withQueryString();
         $categories = ArticleCategory::orderBy('name')->get();
-        $recentArticles = Article::where('is_published', true)->latest()->take(5)->get();
+        $recentArticles = Article::with('category')->where('is_published', true)->latest()->take(5)->get();
 
         return view('front.pages.articles', compact('articles', 'categories', 'recentArticles'));
     }
 
     public function show($slug)
     {
-        $article = Article::where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $article = Article::with('category')->where('slug', $slug)->where('is_published', true)->firstOrFail();
         
         // Update views count
         $article->increment('views');
 
-        $relatedArticles = Article::where('category_id', $article->category_id)
+        $relatedArticles = Article::with('category')
+            ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->where('is_published', true)
             ->latest()

@@ -1,42 +1,139 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
+@php
+  $seoBrandName = trim((string) ($siteSettings['brand_name'] ?? 'Wismaindo')) ?: 'Wismaindo';
+  $defaultSeoTitle = trim((string) ($siteSettings['seo_meta_title'] ?? '')) ?: 'Wismaindo - Situs Pasang Iklan Properti Gratis, Jual Beli Barang & Jasa Terbaik di Indonesia';
+  $defaultSeoDesc = trim((string) ($siteSettings['seo_meta_desc'] ?? '')) ?: 'Wismaindo adalah platform dan aplikasi iklan properti gratis terbaik di Indonesia. Pasang iklan jual properti rumah, perumahan, jual beli barang, hingga layanan jasa profesional dengan cepat laku tanpa biaya.';
+  $defaultSeoKeywords = trim((string) ($siteSettings['seo_meta_keywords'] ?? '')) ?: 'iklan properti gratis, iklan properti terbaik, iklan properti rumah, iklan agen properti, aplikasi iklan properti, iklan properti indonesia, pasang iklan properti gratis, situs iklan properti gratis, platform iklan properti gratis, iklan jual properti gratis, pasang iklan perumahan, pasang iklan gratis, pasang iklan olx, pasang iklan rumah123, pasang iklan fb, situs pasang iklan gratis, pasang iklan cepat laku, pasang iklan jual beli, pasang iklan jual barang, pasang iklan jasa, pasang iklan layanan';
+
+  $decodeSection = function (?string $val): string {
+      return trim(html_entity_decode((string) ($val ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+  };
+
+  $resolvedMetaTitle = View::hasSection('meta_title')
+      ? $decodeSection(View::getSection('meta_title'))
+      : (View::hasSection('title') ? $decodeSection(View::getSection('title')) : $defaultSeoTitle);
+
+  $resolvedMetaDesc = View::hasSection('meta_description')
+      ? $decodeSection(View::getSection('meta_description'))
+      : (View::hasSection('meta_desc') ? $decodeSection(View::getSection('meta_desc')) : $defaultSeoDesc);
+
+  $resolvedMetaKeywords = View::hasSection('meta_keywords')
+      ? $decodeSection(View::getSection('meta_keywords'))
+      : $defaultSeoKeywords;
+
+  $resolvedOgTitle = View::hasSection('social_title')
+      ? $decodeSection(View::getSection('social_title'))
+      : $resolvedMetaTitle;
+
+  $resolvedOgDesc = View::hasSection('social_desc')
+      ? $decodeSection(View::getSection('social_desc'))
+      : $resolvedMetaDesc;
+
+  $resolvedCanonical = View::hasSection('canonical')
+      ? $decodeSection(View::getSection('canonical'))
+      : url()->current();
+
+  $resolvedOgType = View::hasSection('og_type')
+      ? $decodeSection(View::getSection('og_type'))
+      : 'website';
+
+  $resolvedSeoImage = View::hasSection('seo_image')
+      ? $decodeSection(View::getSection('seo_image'))
+      : (!empty($siteSettings['site_logo']) ? asset($siteSettings['site_logo']) : asset('images/logo.png'));
+
+  $schemaOrg = [
+      '@type' => 'Organization',
+      '@id' => url('/') . '#organization',
+      'name' => $seoBrandName,
+      'url' => url('/'),
+      'logo' => [
+          '@type' => 'ImageObject',
+          'url' => !empty($siteSettings['site_logo']) ? asset($siteSettings['site_logo']) : asset('images/logo.png'),
+      ],
+      'description' => $defaultSeoDesc,
+      'areaServed' => [
+          '@type' => 'Country',
+          'name' => 'Indonesia',
+      ],
+  ];
+  if (!empty($siteSettings['footer_phone']) || !empty($siteSettings['footer_email'])) {
+      $contactPoint = [
+          '@type' => 'ContactPoint',
+          'contactType' => 'customer service',
+          'areaServed' => 'ID',
+          'availableLanguage' => 'Indonesian',
+      ];
+      if (!empty($siteSettings['footer_phone'])) {
+          $contactPoint['telephone'] = $siteSettings['footer_phone'];
+      }
+      if (!empty($siteSettings['footer_email'])) {
+          $contactPoint['email'] = $siteSettings['footer_email'];
+      }
+      $schemaOrg['contactPoint'] = $contactPoint;
+  }
+
+  $schemaGraph = [
+      '@context' => 'https://schema.org',
+      '@graph' => [
+          [
+              '@type' => 'WebSite',
+              '@id' => url('/') . '#website',
+              'name' => $seoBrandName,
+              'alternateName' => 'Wisma Indo',
+              'url' => url('/'),
+              'description' => $defaultSeoDesc,
+              'inLanguage' => 'id-ID',
+              'publisher' => ['@id' => url('/') . '#organization'],
+              'potentialAction' => [
+                  '@type' => 'SearchAction',
+                  'target' => [
+                      '@type' => 'EntryPoint',
+                      'urlTemplate' => route('properti') . '?q={search_term_string}',
+                  ],
+                  'query-input' => 'required name=search_term_string',
+              ],
+          ],
+          $schemaOrg,
+      ],
+  ];
+@endphp
 <head>
   <link rel="icon" type="image/x-icon" href="{{ isset($siteSettings['site_favicon']) && $siteSettings['site_favicon'] != '' ? asset($siteSettings['site_favicon']) : asset('favicon.ico') }}?v=4">
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>@hasSection('title') @yield('title') @else {{ $siteSettings['seo_meta_title'] ?? ($siteSettings['brand_name'] ?? 'Rumaindo') }} | Portal Properti Terpercaya @endif</title>
-  <meta name="description" content="@hasSection('meta_desc') @yield('meta_desc') @else {{ $siteSettings['seo_meta_desc'] ?? 'Temukan properti impian Anda di ' . ($siteSettings['brand_name'] ?? 'Rumaindo') . '. Jual beli dan sewa rumah, apartemen, ruko, tanah, serta temukan kebutuhan barang dan jasa terkait properti.' }} @endif">
-  <meta name="keywords" content="@hasSection('meta_keywords') @yield('meta_keywords') @else {{ $siteSettings['seo_meta_keywords'] ?? 'properti, jual rumah, sewa apartemen, ruko, tanah kavling, barang jasa properti, rumaindo' }} @endif">
-  <meta name="author" content="{{ $siteSettings['brand_name'] ?? 'Rumaindo' }}">
+  <title>{{ $resolvedMetaTitle }}</title>
+  <meta name="description" content="{{ $resolvedMetaDesc }}">
+  <meta name="keywords" content="{{ $resolvedMetaKeywords }}">
+  <meta name="author" content="{{ $seoBrandName }}">
   <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ $resolvedCanonical }}">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="{{ url()->current() }}">
-  <meta property="og:title" content="@hasSection('social_title') @yield('social_title') @elseif(View::hasSection('title')) @yield('title') @else {{ $siteSettings['seo_meta_title'] ?? ($siteSettings['brand_name'] ?? 'Rumaindo') }} | Portal Properti Terpercaya @endif">
-  <meta property="og:description" content="@hasSection('social_desc') @yield('social_desc') @elseif(View::hasSection('meta_desc')) @yield('meta_desc') @else {{ $siteSettings['seo_meta_desc'] ?? 'Temukan properti impian Anda di ' . ($siteSettings['brand_name'] ?? 'Rumaindo') . '.' }} @endif">
-  @hasSection('seo_image')
-  <meta property="og:image" content="@yield('seo_image')">
-  <meta name="twitter:image" content="@yield('seo_image')">
+  {{-- Open Graph --}}
+  <meta property="og:type" content="{{ $resolvedOgType }}">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="{{ $seoBrandName }}">
+  <meta property="og:url" content="{{ $resolvedCanonical }}">
+  <meta property="og:title" content="{{ $resolvedOgTitle }}">
+  <meta property="og:description" content="{{ $resolvedOgDesc }}">
+  @if($resolvedSeoImage)
+  <meta property="og:image" content="{{ $resolvedSeoImage }}">
   @endif
+
+  {{-- Twitter Card --}}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="@hasSection('social_title') @yield('social_title') @elseif(View::hasSection('title')) @yield('title') @else {{ $siteSettings['seo_meta_title'] ?? ($siteSettings['brand_name'] ?? 'Rumaindo') }} | Portal Properti Terpercaya @endif">
-  <meta name="twitter:description" content="@hasSection('social_desc') @yield('social_desc') @elseif(View::hasSection('meta_desc')) @yield('meta_desc') @else {{ $siteSettings['seo_meta_desc'] ?? 'Temukan properti impian Anda di ' . ($siteSettings['brand_name'] ?? 'Rumaindo') . '.' }} @endif">
-  @hasSection('canonical')
-  <link rel="canonical" href="@yield('canonical')">
-  @else
-  <link rel="canonical" href="{{ url()->current() }}">
+  <meta name="twitter:title" content="{{ $resolvedOgTitle }}">
+  <meta name="twitter:description" content="{{ $resolvedOgDesc }}">
+  @if($resolvedSeoImage)
+  <meta name="twitter:image" content="{{ $resolvedSeoImage }}">
   @endif
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org/",
-      "@type": "WebSite",
-      "name": "{{ $siteSettings['brand_name'] ?? 'Rumaindo' }}",
-      "url": "{{ url('/') }}"
-    }
-  </script>
+
+  {{-- Schema.org JSON-LD (WebSite + SearchAction & Organization) --}}
+  <script type="application/ld+json">{!! json_encode($schemaGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+  @stack('json_ld')
 
   {{-- FONT --}}
   <link rel="stylesheet" href="https://fonts.bunny.net/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap">

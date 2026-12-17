@@ -33,6 +33,10 @@ class ListingWriter
                 $category = ListingCategory::findOrFail($data['listing_category_id']);
                 $data['type'] = $category->type;
                 $data['category'] = $category->type;
+                if (isset($data['description'])) {
+                    $data['description'] = HtmlSanitizer::sanitizeUserHtml((string) $data['description']);
+                }
+                $data = app(\App\Services\ListingSeoService::class)->fillMissingSeoFields($data, $category->name);
                 if ($existing && $listing->status === 'rejected') $data['status'] = 'tersedia';
                 $deleteIds = $request->input('delete_images', []);
                 $remove = $existing ? $listing->images()->whereIn('id', $deleteIds)->get() : collect();
@@ -87,11 +91,21 @@ class ListingWriter
 
     private function storeImage($file, array &$stored): string
     {
+        $webpService = app(ImageWebpService::class);
+        $webpService->assertSafeImageFile($file);
+
         $path = $file->store('listings', 'public');
         if (!$path) throw new \RuntimeException('Foto tidak dapat disimpan.');
         $stored[] = $path;
         $this->applyWatermark('public/' . $path);
-        return '/storage/' . $path;
+
+        // Convert to optimized WebP (max 1600px, quality 82) & remove raw original
+        $webpPath = $webpService->convertExistingDiskFileToWebp($path, 1600, 82);
+        if ($webpPath !== $path) {
+            $stored[] = $webpPath;
+        }
+
+        return '/storage/' . $webpPath;
     }
 
     private function deleteImage(string $url): void

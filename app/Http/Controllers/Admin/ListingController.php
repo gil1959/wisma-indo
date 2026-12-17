@@ -43,6 +43,9 @@ class ListingController extends Controller
             'transaction_type' => 'nullable|string',
             'title' => 'required|string|max:255',
             'description' => 'required|string',
+            'seo_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'meta_keywords' => 'nullable|string|max:1000',
             'price' => 'required|numeric',
             'currency' => 'nullable|string',
             'rental_period' => 'nullable|string',
@@ -98,11 +101,17 @@ class ListingController extends Controller
         $validated['category'] = $category->type;
         $validated['type'] = $category->type;
         $validated['status'] = $validated['status'] ?? 'tersedia';
+        $validated = app(\App\Services\ListingSeoService::class)->fillMissingSeoFields($validated, $category ? $category->name : null);
+
+        $webpService = app(\App\Services\ImageWebpService::class);
 
         if ($request->hasFile('cover_image')) {
+            $webpService->assertSafeImageFile($request->file('cover_image'));
             $path = $request->file('cover_image')->store('public/listings');
             $this->applyWatermark($path);
-            $validated['cover_image'] = Storage::url($path);
+            $relPath = str_replace('public/', '', $path);
+            $webpRel = $webpService->convertExistingDiskFileToWebp($relPath, 1600, 82);
+            $validated['cover_image'] = '/storage/' . $webpRel;
         }
 
         $listing = Listing::create($validated);
@@ -110,11 +119,14 @@ class ListingController extends Controller
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
                 if ($index >= 12) break; // Max 12 images
+                $webpService->assertSafeImageFile($image);
                 $path = $image->store('public/listings');
                 $this->applyWatermark($path);
+                $relPath = str_replace('public/', '', $path);
+                $webpRel = $webpService->convertExistingDiskFileToWebp($relPath, 1600, 82);
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'image_path' => Storage::url($path),
+                    'image_path' => '/storage/' . $webpRel,
                     'is_primary' => $index === 0,
                 ]);
             }
@@ -173,6 +185,9 @@ class ListingController extends Controller
             'transaction_type' => 'nullable|string',
             'title' => 'required|string|max:255',
             'description' => 'required|string',
+            'seo_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'meta_keywords' => 'nullable|string|max:1000',
             'price' => 'required|numeric',
             'currency' => 'nullable|string',
             'rental_period' => 'nullable|string',
@@ -231,14 +246,20 @@ class ListingController extends Controller
         $category = ListingCategory::find($validated['listing_category_id']);
         $validated['category'] = $category->type;
         $validated['type'] = $category->type;
+        $validated = app(\App\Services\ListingSeoService::class)->fillMissingSeoFields($validated, $category ? $category->name : null);
+
+        $webpService = app(\App\Services\ImageWebpService::class);
 
         if ($request->hasFile('cover_image')) {
+            $webpService->assertSafeImageFile($request->file('cover_image'));
             if ($listing->cover_image) {
                 Storage::delete(str_replace('/storage/', 'public/', $listing->cover_image));
             }
             $path = $request->file('cover_image')->store('public/listings');
             $this->applyWatermark($path);
-            $validated['cover_image'] = Storage::url($path);
+            $relPath = str_replace('public/', '', $path);
+            $webpRel = $webpService->convertExistingDiskFileToWebp($relPath, 1600, 82);
+            $validated['cover_image'] = '/storage/' . $webpRel;
         }
 
         $listing->update($validated);
@@ -257,11 +278,14 @@ class ListingController extends Controller
             $currentImages = $listing->images()->count();
             foreach ($request->file('images') as $image) {
                 if ($currentImages >= 12) break;
+                $webpService->assertSafeImageFile($image);
                 $path = $image->store('public/listings');
                 $this->applyWatermark($path);
+                $relPath = str_replace('public/', '', $path);
+                $webpRel = $webpService->convertExistingDiskFileToWebp($relPath, 1600, 82);
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'image_path' => Storage::url($path),
+                    'image_path' => '/storage/' . $webpRel,
                     'is_primary' => $currentImages === 0,
                 ]);
                 $currentImages++;

@@ -1,15 +1,17 @@
 @extends('layouts.front')
 
-@section('title', 'Simulasi KPR Rumaindo')
+@section('meta_title', 'Simulasi KPR Rumah & Properti Indonesia - Kalkulator Cicilan | Wismaindo')
+@section('meta_description', 'Hitung simulasi cicilan KPR rumah, perumahan, dan apartemen di Indonesia secara gratis & akurat. Lengkapi rencana beli rumah Anda di aplikasi & situs iklan properti terbaik Wismaindo.')
+@section('meta_keywords', 'simulasi kpr, kalkulator kpr rumah, iklan properti rumah, iklan properti terbaik, aplikasi iklan properti, iklan properti indonesia, pasang iklan perumahan')
 
 @section('content')
-<div class="min-h-screen bg-slate-50 py-12">
+<div class="min-h-screen bg-slate-50 py-12 pt-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center mb-10">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4" style="font-family: 'Inter', sans-serif;">SIMULASI KPR RUMAINDO</h1>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4" style="font-family: 'Inter', sans-serif;">Simulasi KPR Rumah &amp; Properti Wismaindo</h1>
             <p class="text-slate-600 max-w-2xl mx-auto text-sm md:text-base">
-                Hitung dan estimasikan angsuran bulanan Kredit Pemilikan Rumah (KPR) Anda secara instan, akurat, dan transparan.
+                Hitung dan estimasikan angsuran bulanan Kredit Pemilikan Rumah (KPR) beserta tabel amortisasi secara instan, akurat, dan transparan sebelum membeli rumah atau unit perumahan impian Anda.
             </p>
         </div>
 
@@ -128,6 +130,29 @@
 
             </div>
         </div>
+
+        {{-- PANDUAN SEO SIMULASI KPR --}}
+        <section class="mt-12 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-3">Panduan Simulasi Cicilan KPR Rumah &amp; Perumahan di Indonesia</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
+                <div class="space-y-3">
+                    <p>
+                        Kalkulator <strong>Simulasi KPR Wismaindo</strong> membantu calon pembeli menghitung estimasi cicilan bulanan berdasarkan harga properti, persentase uang muka (DP), suku bunga tahunan, dan tenor pinjaman. Fitur ini dirancang terintegrasi dengan katalog <a href="{{ route('dijual') }}" class="text-[#0194F3] font-semibold hover:underline">iklan properti rumah</a> dan <a href="{{ route('properti') }}" class="text-[#0194F3] font-semibold hover:underline">iklan properti Indonesia</a> agar perencanaan pembiayaan hunian Anda lebih terukur.
+                    </p>
+                    <p>
+                        Melalui <strong>aplikasi iklan properti</strong> dan situs <strong>iklan properti terbaik</strong> Wismaindo, developer yang ingin <strong>pasang iklan perumahan</strong> maupun pembeli rumah pertama dapat langsung membandingkan estimasi angsuran KPR dengan ketersediaan unit rumah dijual di berbagai kota.
+                    </p>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-base font-bold text-slate-800">Tips Sebelum Mengajukan KPR</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>Siapkan uang muka (DP) minimal 10%–20% dari harga rumah beserta biaya akad, BPHTB, dan notaris.</li>
+                        <li>Cek terlebih dahulu batas angsuran ideal melalui fitur <a href="{{ route('simulasi.kemampuan') }}" class="text-[#0194F3] font-semibold hover:underline">Cek Kemampuan Cicilan KPR</a>.</li>
+                        <li>Bandingkan bunga fixed dan floating dari beberapa bank penyedia KPR di Indonesia sebelum menandatangani akad kredit.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
 
     </div>
 </div>

@@ -12,6 +12,7 @@ class GoogleIndexingLog extends Model
     protected $fillable = [
         'url',
         'action_type',
+        'source',
         'status_code',
         'response_message',
     ];

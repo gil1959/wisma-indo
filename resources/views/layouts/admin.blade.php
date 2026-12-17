@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ isset($siteSettings['site_favicon']) ? asset($siteSettings['site_favicon']) : asset('favicon.ico') }}">
 
     <title>@yield('title', 'Admin Panel') - {{ $siteSettings['brand_name'] ?? 'Brand Anda' }}</title>
@@ -153,7 +154,8 @@
                         'label' => 'Artikel & Berita',
                         'icon' => 'newspaper',
                         'children' => [
-                            ['label'=>'Daftar Artikel','route'=>'admin.articles.index','match'=>'admin.articles.*','icon'=>'file-text'],
+                            ['label'=>'Daftar Artikel','route'=>'admin.articles.index','match'=>['admin.articles.index','admin.articles.create','admin.articles.edit'],'icon'=>'file-text'],
+                            ['label'=>'Import Artikel (.md / HTML)','route'=>'admin.articles.import','match'=>'admin.articles.import*','icon'=>'upload-cloud'],
                             ['label'=>'Kategori','route'=>'admin.article-categories.index','match'=>'admin.article-categories.*','icon'=>'layers'],
                         ],
                     ],

@@ -25,67 +25,7 @@ class TopupController extends Controller
         $voucherPackages = $allPackages->where('is_voucher', true)->values();
         
         $offlineMethods = OfflinePaymentMethod::where('is_active', true)->get();
-        $pgChannels = [];
-
-        $tripayActive = \App\Models\Setting::where('key', 'tripay_active')->value('value');
-        $tripayApiKey = \App\Models\Setting::where('key', 'tripay_api_key')->value('value');
-        $tripayMode = \App\Models\Setting::where('key', 'tripay_mode')->value('value') ?: 'sandbox';
-        
-        $xenditActive = \App\Models\Setting::where('key', 'xendit_active')->value('value');
-        $xenditApiKey = \App\Models\Setting::where('key', 'xendit_api_key')->value('value');
-        
-        if ($tripayActive == '1' && !empty($tripayApiKey)) {
-            $tripayBaseUrl = $tripayMode == 'production' ? 'https://tripay.co.id/api/' : 'https://tripay.co.id/api-sandbox/';
-            try {
-                $response = \Illuminate\Support\Facades\Http::withHeaders([
-                    'Authorization' => 'Bearer ' . trim($tripayApiKey)
-                ])->timeout(5)->get($tripayBaseUrl . 'merchant/payment-channel');
-                
-                if ($response->successful()) {
-                    $data = $response->json();
-                    if (isset($data['data']) && is_array($data['data'])) {
-                        foreach ($data['data'] as $channel) {
-                            if ($channel['active']) {
-                                $pgChannels[] = [
-                                    'code' => $channel['code'],
-                                    'name' => $channel['name'],
-                                    'type' => $channel['type'] ?? 'Tripay',
-                                    'logo' => $channel['icon_url'],
-                                    'provider' => 'tripay'
-                                ];
-                            }
-                        }
-                    }
-                }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Tripay Get Channels Exception: ' . $e->getMessage());
-            }
-        }
-        
-        if (empty($pgChannels) && $xenditActive == '1' && !empty($xenditApiKey)) {
-            try {
-                $vaResponse = \Illuminate\Support\Facades\Http::withBasicAuth($xenditApiKey, '')
-                    ->timeout(5)
-                    ->get('https://api.xendit.co/available_virtual_account_banks');
-
-                if ($vaResponse->successful()) {
-                    $banks = $vaResponse->json();
-                    if (is_array($banks)) {
-                        foreach ($banks as $bank) {
-                            $pgChannels[] = [
-                                'code' => 'XENDIT_' . strtoupper($bank['bank_code'] ?? $bank['code'] ?? 'VA'),
-                                'name' => ($bank['name'] ?? $bank['bank_code'] ?? 'Virtual Account') . ' (Xendit)',
-                                'type' => 'Bank Transfer',
-                                'logo' => null,
-                                'provider' => 'xendit'
-                            ];
-                        }
-                    }
-                }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Xendit Get Channels Exception: ' . $e->getMessage());
-            }
-        }
+        $pgChannels = app(\App\Services\PaymentChannelService::class)->getChannels()['channels'];
 
         return response()->json([
             'success' => true,

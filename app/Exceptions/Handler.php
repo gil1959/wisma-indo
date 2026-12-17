@@ -59,9 +59,29 @@ class Handler extends ExceptionHandler
         $goPartnerHome = fn($msg) => redirect()->route('partner.statistics')->with('error', $msg);
         $goPublicHome = fn($msg) => redirect()->route('home')->with('error', $msg);
 
-        // 419 Page Expired
-        if ($e instanceof TokenMismatchException) {
-            $msg = 'Sesi kamu sudah expired. Silakan login ulang / refresh dan coba lagi.';
+        // 419 Page Expired (TokenMismatchException / HttpException 419)
+        if (
+            $e instanceof TokenMismatchException
+            || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() === 419)
+        ) {
+            if ($request->hasSession()) {
+                $request->session()->regenerateToken();
+            }
+
+            $msg = 'Sesi formulir Anda telah kedaluwarsa karena halaman terbuka terlalu lama. Token keamanan telah diperbarui otomatis, silakan coba kirim ulang.';
+
+            if ($request->is('login', 'register', 'forgot-password', 'reset-password*')) {
+                return redirect()->route('login')
+                    ->withInput($request->except('password', 'password_confirmation', '_token'))
+                    ->with('error', $msg);
+            }
+
+            if ($request->headers->has('referer')) {
+                return redirect()->back()
+                    ->withInput($request->except('password', 'password_confirmation', '_token'))
+                    ->with('error', $msg);
+            }
+
             if ($isAdmin) return $goAdminHome($msg);
             if ($isPartner) return $goPartnerHome($msg);
             return $goPublicHome($msg);

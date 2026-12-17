@@ -1,7 +1,8 @@
 @extends('layouts.front')
 
-@section('title', $article->meta_title ?: ($article->title . ' - Wisma Indo'))
-@section('meta_desc', $article->meta_desc ?? strip_tags(Str::limit($article->content, 150)))
+@section('meta_title', $article->seo_title ?: ($article->meta_title ?: ($article->title . ' | Wismaindo')))
+@section('meta_description', $article->meta_desc ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($article->content))), 158, ''))
+@section('og_type', 'article')
 @if($article->meta_keywords)
     @section('meta_keywords', $article->meta_keywords)
 @endif
@@ -17,7 +18,92 @@
     @section('seo_image', asset($article->image))
 @endif
 
+@php
+    $artBreadcrumbItems = [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Artikel', 'item' => route('articles')],
+    ];
+    if ($article->category) {
+        $artBreadcrumbItems[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $article->category->name, 'item' => route('articles', ['category' => $article->category->slug])];
+        $artBreadcrumbItems[] = ['@type' => 'ListItem', 'position' => 4, 'name' => $article->title, 'item' => url()->current()];
+    } else {
+        $artBreadcrumbItems[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $article->title, 'item' => url()->current()];
+    }
+
+    $artGraph = [
+        [
+            '@type' => 'BreadcrumbList',
+            '@id' => url()->current() . '#breadcrumb',
+            'itemListElement' => $artBreadcrumbItems,
+        ],
+    ];
+
+    // Add Article Schema fallback if content doesn't already embed an Article JSON-LD block
+    if (stripos((string) $article->content, '"@type":"Article"') === false && stripos((string) $article->content, '"@type": "Article"') === false) {
+        $artGraph[] = [
+            '@type' => 'Article',
+            '@id' => url()->current() . '#article',
+            'headline' => $article->title,
+            'description' => $article->meta_desc ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($article->content))), 158, ''),
+            'image' => [$article->image ? asset($article->image) : asset('images/logo.png')],
+            'datePublished' => optional($article->created_at)->tz('Asia/Jakarta')->toAtomString(),
+            'dateModified' => optional($article->updated_at ?? $article->created_at)->tz('Asia/Jakarta')->toAtomString(),
+            'inLanguage' => 'id-ID',
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
+            'author' => ['@type' => 'Organization', 'name' => 'Wismaindo', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', 'name' => 'Wismaindo', 'url' => url('/'), 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],
+        ];
+    }
+    $articleSchemaJson = ['@context' => 'https://schema.org', '@graph' => $artGraph];
+@endphp
+@push('json_ld')
+<script type="application/ld+json">{!! json_encode($articleSchemaJson, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+
 @section('content')
+<style>
+.aspect-video,
+.youtube-embed-wrapper,
+.video-responsive {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+}
+.aspect-video iframe,
+.youtube-embed-wrapper iframe,
+.video-responsive iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.925rem;
+}
+.prose table thead th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    padding: 0.75rem 1rem;
+    border-bottom: 2px solid #cbd5e1;
+    text-align: left;
+}
+.prose table tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+}
+.prose table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+</style>
 <div class="pt-32 pb-20 bg-slate-50 min-h-screen">
     <div class="max-w-4xl mx-auto px-4">
         
@@ -97,7 +183,12 @@
                 prose-p:text-slate-600 prose-p:leading-relaxed
                 prose-a:text-[#0194F3] prose-a:no-underline hover:prose-a:underline
                 prose-img:rounded-xl prose-img:shadow-sm">
-                {!! $article->content !!}
+                <x-article-with-ads
+                    :content="$article->content"
+                    :slot1="$siteSettings['ad_slot_article_1'] ?? ''"
+                    :slot2="$siteSettings['ad_slot_article_2'] ?? ''"
+                    :slot3="$siteSettings['ad_slot_article_3'] ?? ''"
+                />
             </div>
 
             <!-- Tags (If any) -->
@@ -123,7 +214,7 @@
                 @foreach($relatedArticles as $related)
                 <article class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group border border-slate-100 flex flex-col cursor-pointer" onclick="window.location.href='{{ route('articles.show', $related->slug) }}'">
                     <div class="relative overflow-hidden aspect-[4/3]">
-                        <img src="{{ $related->image ? asset($related->image) : 'https://placehold.co/800x600?text=No+Image' }}" alt="{{ $related->title }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <img src="{{ $related->image ? asset($related->image) : 'https://placehold.co/800x600?text=No+Image' }}" alt="{{ $related->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
                     </div>
                     <div class="p-6 flex flex-col flex-grow">
                         <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-3">

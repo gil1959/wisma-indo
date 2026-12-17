@@ -29,7 +29,66 @@ class Listing extends Model
         });
     }
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'user_id',
+        'category',
+        'type',
+        'listing_category_id',
+        'transaction_type',
+        'title',
+        'slug',
+        'description',
+        'seo_title',
+        'meta_description',
+        'meta_keywords',
+        'price',
+        'currency',
+        'rental_period',
+        'min_rental',
+        'price_type',
+        'co_broke',
+        'negotiable',
+        'location',
+        'address',
+        'latitude',
+        'longitude',
+        'map_url',
+        'maps_url',
+        'status',
+        'rejection_note',
+        'property_type',
+        'bedrooms',
+        'bathrooms',
+        'land_area',
+        'building_area',
+        'floors',
+        'certificate',
+        'imb',
+        'pbb',
+        'electricity',
+        'maid_bedrooms',
+        'maid_bathrooms',
+        'car_access',
+        'water_source',
+        'facing_direction',
+        'build_year',
+        'carport',
+        'garage',
+        'furnished_status',
+        'facilities',
+        'surroundings',
+        'condition',
+        'brand',
+        'service_area',
+        'phone',
+        'whatsapp',
+        'youtube_url',
+        'cover_image',
+        'views',
+        'is_premium',
+        'bump_count',
+        'bumped_at',
+    ];
 
     protected $casts = [
         'facilities' => 'array',
@@ -67,7 +126,7 @@ class Listing extends Model
 
     public function getUrlAttribute()
     {
-        $prefix = match ($this->category) {
+        $prefix = match ($this->type ?: $this->category) {
             'property' => 'properti',
             'services' => 'jasa',
             'goods' => 'barang',

@@ -2,6 +2,31 @@
 
 /*
 |--------------------------------------------------------------------------
+| Ensure Required Storage & Bootstrap Cache Directories Exist
+|--------------------------------------------------------------------------
+|
+| Self-healing check for fresh Linux/cPanel deployments so Laravel never
+| throws "InvalidArgumentException: Please provide a valid cache path".
+|
+*/
+
+$__wismaindoBasePath = $_ENV['APP_BASE_PATH'] ?? dirname(__DIR__);
+foreach ([
+    $__wismaindoBasePath . '/storage/framework/cache',
+    $__wismaindoBasePath . '/storage/framework/cache/data',
+    $__wismaindoBasePath . '/storage/framework/sessions',
+    $__wismaindoBasePath . '/storage/framework/views',
+    $__wismaindoBasePath . '/storage/logs',
+    $__wismaindoBasePath . '/bootstrap/cache',
+] as $__wismaindoDir) {
+    if (!is_dir($__wismaindoDir)) {
+        @mkdir($__wismaindoDir, 0775, true);
+    }
+}
+unset($__wismaindoBasePath, $__wismaindoDir);
+
+/*
+|--------------------------------------------------------------------------
 | Create The Application
 |--------------------------------------------------------------------------
 |

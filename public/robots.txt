@@ -1,4 +1,24 @@
 User-agent: *
 Allow: /
+Allow: /dijual
+Allow: /disewakan
+Allow: /properti
+Allow: /barang-dan-jasa
+Allow: /simulasi
+Allow: /kemampuan-cicilan
+Allow: /artikel
+Allow: /storage/
+Disallow: /admin/
+Disallow: /akun
+Disallow: /iklan-saya
+Disallow: /iklan-favorit
+Disallow: /transaksi
+Disallow: /top-up
+Disallow: /partner/
+Disallow: /user/
+Disallow: /login
+Disallow: /register
+Disallow: /cgi-bin/
+Disallow: /vendor/
 
-Sitemap: https://www.bintangwisata.com/sitemap.xml
+Sitemap: https://wismaindo.com/sitemap.xml

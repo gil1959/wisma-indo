@@ -61,7 +61,19 @@
                                 </label>
                             @endforeach
                             
-                            @if(count($offlineMethods) == 0 && count($pgChannels) == 0)
+                            @php
+                                $__pgEnabled = $pgEnabled ?? false;
+                                $__hasPaymentMethod = count($offlineMethods) > 0 || count($pgChannels) > 0;
+                            @endphp
+                            @if($__pgEnabled && count($pgChannels) == 0)
+                                <div class="col-span-full p-4 bg-red-50 text-red-700 text-sm rounded-xl border border-red-200">
+                                    <strong>Pembayaran otomatis sedang tidak dapat dimuat.</strong>
+                                    Payment Gateway aktif, namun daftar channel pembayaran gagal diambil dari server penyedia. Silakan muat ulang halaman ini beberapa saat lagi atau hubungi Admin.
+                                    @if(!empty($pgError) && auth()->check() && method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('admin'))
+                                        <span class="block mt-2 text-xs font-mono break-all">Detail (hanya terlihat Admin): {{ $pgError }}</span>
+                                    @endif
+                                </div>
+                            @elseif(!$__hasPaymentMethod)
                                 <div class="col-span-full p-4 bg-amber-50 text-amber-700 text-sm rounded-xl border border-amber-200">
                                     Belum ada metode pembayaran yang diaktifkan oleh Admin.
                                 </div>
@@ -70,8 +82,8 @@
                     </div>
 
                     <div class="mt-8">
-                        <button type="submit" class="w-full py-4 bg-[#0194F3] hover:bg-blue-600 text-white font-bold text-lg rounded-xl transition shadow-lg shadow-[#0194F3]/30">
-                            Bayar Sekarang
+                        <button type="submit" @if(!$__hasPaymentMethod) disabled aria-disabled="true" @endif class="w-full py-4 bg-[#0194F3] hover:bg-blue-600 text-white font-bold text-lg rounded-xl transition shadow-lg shadow-[#0194F3]/30 disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed">
+                            {{ $__hasPaymentMethod ? 'Bayar Sekarang' : 'Metode Pembayaran Tidak Tersedia' }}
                         </button>
                     </div>
                 </form>

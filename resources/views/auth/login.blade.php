@@ -62,9 +62,14 @@
 
 
                         <x-auth-session-status class="mb-4" :status="session('status')" />
+                        @if(session('error'))
+                            <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                                {{ session('error') }}
+                            </div>
+                        @endif
                         <x-auth-validation-errors class="mb-4" :errors="$errors" />
 
-                        <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                        <form id="login-form" method="POST" action="{{ route('login') }}" class="space-y-5">
                             @csrf
 
                             <div>
@@ -153,4 +158,61 @@
             </section>
 
         </div>
+    </div>
+
+    <script>
+        (function () {
+            var csrfEndpoint = @json(route('csrf.refresh'));
+            var lastRefreshAt = Date.now();
+            var REFRESH_INTERVAL_MS = 15 * 60 * 1000; // 15 menit
+
+            function applyToken(token) {
+                if (!token) return;
+                var meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta) meta.setAttribute('content', token);
+                document.querySelectorAll('input[name="_token"]').forEach(function (el) {
+                    el.value = token;
+                });
+                lastRefreshAt = Date.now();
+            }
+
+            function refreshCsrfToken() {
+                return fetch(csrfEndpoint, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (data) {
+                        if (data && data.token) applyToken(data.token);
+                    })
+                    .catch(function () { /* ignore transient network error */ });
+            }
+
+            // Refresh token berkala bila halaman login dibiarkan terbuka lama
+            setInterval(refreshCsrfToken, REFRESH_INTERVAL_MS);
+
+            // Refresh otomatis saat tab aktif kembali setelah idle lama
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible' && (Date.now() - lastRefreshAt) > 10 * 60 * 1000) {
+                    refreshCsrfToken();
+                }
+            });
+
+            // Jika form disubmit setelah halaman terbuka > 30 menit, segarkan token dulu sebelum kirim
+            var form = document.getElementById('login-form');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    if ((Date.now() - lastRefreshAt) > 30 * 60 * 1000 && !form.dataset.csrfRefreshed) {
+                        e.preventDefault();
+                        refreshCsrfToken().finally(function () {
+                            form.dataset.csrfRefreshed = '1';
+                            form.submit();
+                        });
+                    }
+                });
+            }
+        })();
+    </script>
 </x-guest-layout>

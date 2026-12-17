@@ -13,7 +13,7 @@ class HomeController extends Controller
         $buttons = \App\Models\HomeButton::where('is_active', true)->orderBy('order')->get();
         $categories = \App\Models\ListingCategory::all()->groupBy('type');
         
-        $propertyListings = \App\Models\Listing::with('listingCategory')
+        $propertyListings = \App\Models\Listing::with(['listingCategory', 'images', 'user.roles'])
             ->where('status', 'tersedia')
             ->where('type', 'property')
             ->orderBy('is_premium', 'desc')
@@ -23,7 +23,7 @@ class HomeController extends Controller
             ->take(18)
             ->get();
 
-        $goodsServicesListings = \App\Models\Listing::with('listingCategory')
+        $goodsServicesListings = \App\Models\Listing::with(['listingCategory', 'images', 'user.roles'])
             ->where('status', 'tersedia')
             ->whereIn('type', ['goods', 'services'])
             ->orderBy('is_premium', 'desc')

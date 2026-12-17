@@ -1,11 +1,27 @@
 <!-- TAB: SUBMIT URL (Google Indexing API Bulk Manager) -->
 <div x-show="tab === 'submit_url'" x-cloak class="p-6 bg-slate-50 min-h-screen">
     
-    <div class="mb-8">
+    <div class="mb-6">
         <h3 class="text-2xl font-extrabold text-slate-800 mb-2 flex items-center gap-2">
-            <i data-lucide="monitor-up" class="w-6 h-6 text-[#0194F3]"></i> Google Indexing API Bulk Manager
+            <i data-lucide="monitor-up" class="w-6 h-6 text-[#0194F3]"></i> Google Indexing API Bulk &amp; Auto Manager
         </h3>
-        <p class="text-sm text-slate-500">Input puluhan hingga ratusan URL sekaligus untuk dipublikasikan atau dihapus dari index Google.</p>
+        <p class="text-sm text-slate-500">Submit URL secara massal maupun otomatis real-time setiap kali Artikel atau Listing Iklan baru dipublikasikan.</p>
+    </div>
+
+    <!-- AUTO-INDEXING STATUS BANNER -->
+    <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+            <div class="p-2 rounded-lg bg-emerald-100 text-emerald-600 shrink-0">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm text-emerald-900">Auto-Indexing Google API Aktif (Artikel &amp; Listing Iklan Baru)</h4>
+                <p class="text-xs text-emerald-700 mt-0.5">
+                    Setiap artikel baru/terbit (manual, import <code>.md/.html</code>, seeder) dan iklan Properti/Barang/Jasa yang dipublikasikan otomatis mengirim <code>URL_UPDATED</code> ke Google Indexing API, serta <code>URL_DELETED</code> saat dihapus/dinonaktifkan. File kredensial tersimpan aman di <code>storage/app/google/service-account.json</code> (diblokir dari akses publik).
+                </p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white whitespace-nowrap">Observer Aktif</span>
     </div>
 
     <!-- SECTION 1: Statistik & Chart -->
@@ -241,6 +257,7 @@
                 <thead>
                     <tr class="border-b border-slate-200">
                         <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">URL</th>
+                        <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Sumber</th>
                         <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Aksi</th>
                         <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Status</th>
                         <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Waktu</th>
@@ -249,12 +266,28 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($googleIndexingLogs ?? [] as $log)
+                    @php
+                        $src = $log->source ?? 'manual:bulk';
+                        $srcLabel = match ($src) {
+                            'auto:article' => 'Auto Artikel',
+                            'auto:listing' => 'Auto Iklan',
+                            default => 'Manual',
+                        };
+                        $srcClass = match ($src) {
+                            'auto:article' => 'bg-indigo-100 text-indigo-700',
+                            'auto:listing' => 'bg-sky-100 text-sky-700',
+                            default => 'bg-slate-100 text-slate-600',
+                        };
+                    @endphp
                     <tr class="hover:bg-slate-50 transition">
                         <td class="p-4 text-sm text-slate-700 break-all max-w-xs"><a href="{{ $log->url }}" target="_blank" class="text-[#0194F3] hover:underline">{{ $log->url }}</a></td>
+                        <td class="p-4"><span class="px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap {{ $srcClass }}">{{ $srcLabel }}</span></td>
                         <td class="p-4 text-xs font-mono font-bold text-slate-500">{{ $log->action_type }}</td>
                         <td class="p-4 text-center">
                             @if($log->status_code == 200)
                                 <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg text-xs font-bold">200 OK</span>
+                            @elseif((int) $log->status_code === 0)
+                                <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-lg text-xs font-bold">LOCAL SKIP</span>
                             @else
                                 <span class="bg-red-100 text-red-700 px-2 py-1 rounded-lg text-xs font-bold">{{ $log->status_code ?? 'ERR' }}</span>
                             @endif
@@ -264,7 +297,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="p-8 text-center text-slate-400 text-sm">Belum ada data riwayat submit.</td>
+                        <td colspan="6" class="p-8 text-center text-slate-400 text-sm">Belum ada data riwayat submit.</td>
                     </tr>
                     @endforelse
                 </tbody>

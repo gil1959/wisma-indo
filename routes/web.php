@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 // FRONT ROUTES
 Route::get('/register-partner', [\App\Http\Controllers\Front\PartnerRegistrationController::class, 'create'])->name('partner.register');
-Route::post('/register-partner', [\App\Http\Controllers\Front\PartnerRegistrationController::class, 'store'])->name('partner.register.store');
+Route::post('/register-partner', [\App\Http\Controllers\Front\PartnerRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('partner.register.store');
 Route::get('/register-partner/success', [\App\Http\Controllers\Front\PartnerRegistrationController::class, 'success'])->name('partner.register.success');
 
 Route::get('/', [\App\Http\Controllers\Front\HomeController::class, 'index'])->name('home');
@@ -22,14 +22,20 @@ Route::get('/artikel/{slug}', [\App\Http\Controllers\Front\ArticleController::cl
 
 Route::get('/profil/{slug}', [\App\Http\Controllers\Front\AgentController::class, 'show'])->name('agent.show');
 
-Route::post('/iklan/{id}/lead', [\App\Http\Controllers\Front\ListingController::class, 'storeLead'])->name('front.lead.store');
-Route::post('/iklan/{id}/survey', [\App\Http\Controllers\Front\ListingController::class, 'storeSurvey'])->name('front.survey.store');
+Route::post('/iklan/{id}/lead', [\App\Http\Controllers\Front\ListingController::class, 'storeLead'])->middleware('throttle:10,1')->name('front.lead.store');
+Route::post('/iklan/{id}/survey', [\App\Http\Controllers\Front\ListingController::class, 'storeSurvey'])->middleware('throttle:10,1')->name('front.survey.store');
 
 Route::get('/privacy-policy', [\App\Http\Controllers\Front\LegalController::class, 'privacy'])->name('privacy');
 Route::get('/terms-conditions', [\App\Http\Controllers\Front\LegalController::class, 'terms'])->name('terms');
 Route::get('/contact', [\App\Http\Controllers\Front\LegalController::class, 'contact'])->name('contact');
 
 Route::get('/sitemap.xml', [\App\Http\Controllers\Front\SitemapController::class, 'index']);
+
+// Lightweight CSRF token refresh endpoint (prevents 419 Page Expired on idle login/form tabs)
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()])
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+})->middleware('throttle:30,1')->name('csrf.refresh');
 
 Route::get('/page/{slug}', [\App\Http\Controllers\Front\PageController::class, 'show'])->name('page.show');
 
@@ -118,7 +124,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/user/profile/update', [\App\Http\Controllers\User\ProfileController::class, 'update'])->name('user.profile.update');
         Route::post('/user/profile/reset-password-link', [\App\Http\Controllers\User\ProfileController::class, 'sendPasswordResetLink'])->name('user.profile.reset-password-link');
         Route::get('/pasang-iklan', [\App\Http\Controllers\User\ListingController::class, 'create'])->name('pasang.iklan');
-        Route::post('/pasang-iklan', [\App\Http\Controllers\User\ListingController::class, 'store'])->name('pasang.iklan.store');
+        Route::post('/pasang-iklan', [\App\Http\Controllers\User\ListingController::class, 'store'])->middleware('throttle:15,1')->name('pasang.iklan.store');
         Route::get('/iklan-saya/{listing}/edit', [\App\Http\Controllers\User\ListingController::class, 'edit'])->name('iklan.saya.edit');
         Route::put('/iklan-saya/{listing}', [\App\Http\Controllers\User\ListingController::class, 'update'])->name('iklan.saya.update');
         Route::delete('/iklan-saya/{listing}', [\App\Http\Controllers\User\ListingController::class, 'destroy'])->name('iklan.saya.destroy');
@@ -161,9 +167,11 @@ Route::middleware(['auth', \Spatie\Permission\Middleware\RoleMiddleware::class .
     
     Route::get('/settings/payment', [\App\Http\Controllers\Admin\SettingController::class, 'payment'])->name('settings.payment');
     Route::post('/settings/payment', [\App\Http\Controllers\Admin\SettingController::class, 'updatePayment'])->name('settings.payment.save');
+    Route::post('/settings/payment/test', [\App\Http\Controllers\Admin\SettingController::class, 'testPaymentGateway'])->name('settings.payment.test');
 
     // Google Indexing API Settings
     Route::post('/settings/google-indexing/upload-json', [\App\Http\Controllers\Admin\GoogleIndexingController::class, 'uploadJson'])->name('settings.google_indexing.upload_json');
+    Route::post('/settings/clear-cache', [\App\Http\Controllers\Admin\SettingController::class, 'clearCache'])->name('settings.clear_cache');
     Route::post('/settings/google-indexing/submit', [\App\Http\Controllers\Admin\GoogleIndexingController::class, 'submitUrls'])->name('settings.google_indexing.submit');
     Route::get('/auth/google-indexing/redirect', [\App\Http\Controllers\Admin\GoogleIndexingController::class, 'oauthRedirect'])->name('settings.google_indexing.oauth_redirect');
     Route::get('/auth/google-indexing/callback', [\App\Http\Controllers\Admin\GoogleIndexingController::class, 'oauthCallback'])->name('settings.google_indexing.oauth_callback');
@@ -218,6 +226,9 @@ Route::middleware(['auth', \Spatie\Permission\Middleware\RoleMiddleware::class .
     
     // Articles
     Route::resource('article-categories', \App\Http\Controllers\Admin\ArticleCategoryController::class);
+    Route::get('articles/import', [\App\Http\Controllers\Admin\ArticleController::class, 'importForm'])->name('articles.import');
+    Route::post('articles/import', [\App\Http\Controllers\Admin\ArticleController::class, 'importProcess'])->name('articles.import.process');
+    Route::post('articles/upload-image', [\App\Http\Controllers\Admin\ArticleController::class, 'uploadImage'])->name('articles.upload_image');
     Route::resource('articles', \App\Http\Controllers\Admin\ArticleController::class);
     
     // Notifications
@@ -291,15 +302,33 @@ Route::post('/hapus-akun/konfirmasi/{user}', [\App\Http\Controllers\AccountDelet
 
 require __DIR__ . '/auth.php';
 
-// Dynamic Listing Route (must be at the very end to avoid capturing /admin/dashboard, etc)
-Route::get('/{kategori}/{slug}', [\App\Http\Controllers\Front\ListingController::class, 'show'])->name('listing.show');
-
-// Fallback route for storage files when symlink is not available (common on shared hosting)
+// Hardened fallback route for storage files when symlink() is disabled on shared hosting
 Route::get('storage/{path}', function ($path) {
-    $filePath = storage_path('app/public/' . $path);
-    if (!\Illuminate\Support\Facades\File::exists($filePath)) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+    if ($cleanPath === '' || str_contains($cleanPath, '..') || str_starts_with(basename($cleanPath), '.')) {
         abort(404);
     }
-    $mime = \Illuminate\Support\Facades\File::mimeType($filePath);
-    return response()->file($filePath, ['Content-Type' => $mime]);
+
+    // Block execution/serving of PHP or server config files
+    $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
+    if (in_array($ext, ['php', 'phtml', 'phar', 'htaccess', 'env', 'sh', 'exe', 'bat', 'sql'], true)) {
+        abort(403);
+    }
+
+    $baseDir = realpath(storage_path('app/public'));
+    $filePath = $baseDir ? realpath($baseDir . DIRECTORY_SEPARATOR . $cleanPath) : false;
+
+    if (!$baseDir || !$filePath || !str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
+        abort(404);
+    }
+
+    $mime = \Illuminate\Support\Facades\File::mimeType($filePath) ?: 'application/octet-stream';
+    return response()->file($filePath, [
+        'Content-Type' => $mime,
+        'Cache-Control' => 'public, max-age=31536000',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
 })->where('path', '.*');
+
+// Dynamic Listing Route (must be at the very end to avoid capturing /admin/dashboard, /storage/*, etc)
+Route::get('/{kategori}/{slug}', [\App\Http\Controllers\Front\ListingController::class, 'show'])->name('listing.show');

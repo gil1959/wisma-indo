@@ -19,7 +19,17 @@
 </div>
 @endif
 
-<div x-data="{ tab: 'identitas' }" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-slate-500">Kelola identitas website, SEO Global, konten SEO beranda, slot iklan, integrasi, dan Google Indexing API.</p>
+    <form method="POST" action="{{ route('admin.settings.clear_cache') }}" class="inline">
+        @csrf
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#0194F3]"></i> Clear Cache
+        </button>
+    </form>
+</div>
+
+<div x-data="{ tab: '{{ old('_active_tab', session('active_tab', 'identitas')) }}' }" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
     <!-- Tabs Header -->
     <div class="flex flex-wrap border-b border-slate-200 bg-slate-50">
         <button @click="tab = 'identitas'" :class="tab === 'identitas' ? 'border-b-2 border-[#0194F3] text-[#0194F3] bg-white' : 'text-slate-500 hover:text-slate-700'" class="px-6 py-4 font-bold text-sm">Identitas Web</button>
@@ -28,12 +38,15 @@
         <button @click="tab = 'pembayaran'" :class="tab === 'pembayaran' ? 'border-b-2 border-[#0194F3] text-[#0194F3] bg-white' : 'text-slate-500 hover:text-slate-700'" class="px-6 py-4 font-bold text-sm">Pembayaran</button>
         <button @click="tab = 'integrasi'" :class="tab === 'integrasi' ? 'border-b-2 border-[#0194F3] text-[#0194F3] bg-white' : 'text-slate-500 hover:text-slate-700'" class="px-6 py-4 font-bold text-sm">Integrasi</button>
         <button @click="tab = 'ads'" :class="tab === 'ads' ? 'border-b-2 border-[#0194F3] text-[#0194F3] bg-white' : 'text-slate-500 hover:text-slate-700'" class="px-6 py-4 font-bold text-sm">Global Tracking</button>
+        <button @click="tab = 'ad_slots'" :class="tab === 'ad_slots' ? 'border-b-2 border-[#0194F3] text-[#0194F3] bg-white' : 'text-slate-500 hover:text-slate-700'" class="px-6 py-4 font-bold text-sm">Slot Iklan</button>
         <button @click="tab = 'submit_url'" :class="tab === 'submit_url' ? 'border-b-2 border-red-500 text-red-600 bg-white' : 'text-slate-500 hover:text-red-500'" class="px-6 py-4 font-bold text-sm flex items-center gap-1">SUBMIT Url</button>
     </div>
 
     <!-- MAIN FORM FOR GENERAL SETTINGS -->
-    <form method="POST" action="{{ route('admin.settings.general.save') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('admin.settings.general.save') }}" enctype="multipart/form-data" autocomplete="off">
         @csrf
+        {{-- Server only saves the keys of the active tab (see SettingController::SECTION_KEYS) --}}
+        <input type="hidden" name="_active_tab" :value="tab" value="{{ old('_active_tab', session('active_tab', 'identitas')) }}">
 
         <!-- TAB 1: IDENTITAS WEB -->
         <div x-show="tab === 'identitas'" class="p-6">
@@ -66,23 +79,72 @@
 
         <!-- TAB 2: SEO GLOBAL -->
         <div x-show="tab === 'seo'" x-cloak class="p-6">
-            <h3 class="text-lg font-extrabold text-slate-800 mb-4">Pengaturan SEO Global</h3>
+            <h3 class="text-lg font-extrabold text-slate-800 mb-2">Pengaturan SEO Global</h3>
+            <p class="text-sm text-slate-500 mb-6">Pengaturan ini digunakan sebagai fallback meta tag global pada layout utama website apabila halaman tertentu tidak mendefinisikan meta tag khusus.</p>
             <div class="space-y-6 max-w-4xl">
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Meta Title</label>
-                    <input type="text" name="seo_meta_title" value="{{ old('seo_meta_title', $settings['seo_meta_title'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                    <input type="text" name="seo_meta_title" value="{{ old('seo_meta_title', $settings['seo_meta_title'] ?? 'Wismaindo - Situs Pasang Iklan Properti Gratis, Jual Beli Barang & Jasa Terbaik di Indonesia') }}" class="w-full rounded-xl border-slate-300 focus:border-[#0194F3] focus:ring-[#0194F3]">
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Meta Description</label>
-                    <textarea name="seo_meta_desc" rows="3" class="w-full rounded-xl border-slate-300">{{ old('seo_meta_desc', $settings['seo_meta_desc'] ?? '') }}</textarea>
+                    <textarea name="seo_meta_desc" rows="3" class="w-full rounded-xl border-slate-300 focus:border-[#0194F3] focus:ring-[#0194F3]">{{ old('seo_meta_desc', $settings['seo_meta_desc'] ?? 'Wismaindo adalah platform dan aplikasi iklan properti gratis terbaik di Indonesia. Pasang iklan jual properti rumah, perumahan, jual beli barang, hingga layanan jasa profesional dengan cepat laku tanpa biaya.') }}</textarea>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Meta Keywords</label>
-                    <input type="text" name="seo_meta_keywords" value="{{ old('seo_meta_keywords', $settings['seo_meta_keywords'] ?? '') }}" class="w-full rounded-xl border-slate-300" placeholder="properti, rumah, apartemen">
+                    <textarea name="seo_meta_keywords" rows="4" class="w-full rounded-xl border-slate-300 focus:border-[#0194F3] focus:ring-[#0194F3]" placeholder="iklan properti gratis, pasang iklan gratis, pasang iklan jual beli">{{ old('seo_meta_keywords', $settings['seo_meta_keywords'] ?? 'iklan properti gratis, iklan properti terbaik, iklan properti rumah, iklan agen properti, aplikasi iklan properti, iklan properti indonesia, pasang iklan properti gratis, situs iklan properti gratis, platform iklan properti gratis, iklan jual properti gratis, pasang iklan perumahan, pasang iklan gratis, pasang iklan olx, pasang iklan rumah123, pasang iklan fb, situs pasang iklan gratis, pasang iklan cepat laku, pasang iklan jual beli, pasang iklan jual barang, pasang iklan jasa, pasang iklan layanan') }}</textarea>
+                    <p class="text-xs text-slate-500 mt-1">Pisahkan setiap kata kunci dengan tanda koma (,).</p>
+                </div>
+
+                <!-- KONTEN SEO BERANDA (DI ATAS FOOTER) -->
+                <div class="mt-8 pt-8 border-t border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                        <div>
+                            <h4 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                                <span class="w-1.5 h-5 bg-[#0194F3] rounded-full inline-block"></span>
+                                Konten SEO Beranda (Di Atas Footer)
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-1">Ubah judul, deskripsi kolom kiri, subjudul, dan daftar poin keunggulan yang tampil di bagian bawah beranda tepat di atas footer tanpa perlu mengedit file Blade.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl">
+                            <input type="hidden" name="home_seo_active" value="0">
+                            <input type="checkbox" name="home_seo_active" value="1" {{ (string) old('home_seo_active', $settings['home_seo_active'] ?? '1') === '1' ? 'checked' : '' }} class="w-5 h-5 rounded text-[#0194F3] border-slate-300 focus:ring-[#0194F3]">
+                            <span class="text-sm font-bold text-slate-700">Tampilkan di Beranda</span>
+                        </label>
+                    </div>
+
+                    <div class="space-y-5 bg-slate-50/70 border border-slate-200 rounded-2xl p-5">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Judul Utama Kotak SEO Beranda</label>
+                            <input type="text" name="home_seo_title" value="{{ old('home_seo_title', $settings['home_seo_title'] ?? 'Wismaindo — Situs Pasang Iklan Gratis untuk Properti, Barang & Jasa di Indonesia') }}" class="w-full rounded-xl border-slate-300 bg-white focus:border-[#0194F3] focus:ring-[#0194F3]">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Konten Kolom Kiri (Deskripsi HTML / Rich Text)</label>
+                            <textarea name="home_seo_left_content" rows="6" class="w-full rounded-xl border-slate-300 bg-white font-mono text-xs leading-relaxed focus:border-[#0194F3] focus:ring-[#0194F3]">{{ old('home_seo_left_content', $settings['home_seo_left_content'] ?? '<p><strong>Wismaindo</strong> hadir sebagai <strong>platform iklan properti gratis</strong> sekaligus <strong>aplikasi iklan properti</strong> modern yang memudahkan pemilik rumah, developer perumahan, maupun agen memasarkan properti di seluruh Indonesia. Mulai dari iklan rumah dijual, apartemen disewakan, ruko strategis, hingga tanah kavling dapat ditayangkan secara praktis agar <strong>pasang iklan cepat laku</strong>.</p>
+<p>Selain fokus pada <strong>iklan properti Indonesia</strong>, Wismaindo juga menjadi <strong>situs pasang iklan gratis</strong> serbaguna untuk kebutuhan <strong>pasang iklan jual beli</strong> barang baru/bekas serta promosi layanan jasa profesional — menjadikannya alternatif praktis dan ramah pengguna selain <em>pasang iklan OLX</em>, <em>pasang iklan Rumah123</em>, maupun <em>pasang iklan FB</em>.</p>') }}</textarea>
+                            <p class="text-xs text-slate-500 mt-1">Mendukung tag HTML dasar seperti <code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, dan <code>&lt;a href="..."&gt;</code>.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Subjudul Kolom Kanan</label>
+                            <input type="text" name="home_seo_right_title" value="{{ old('home_seo_right_title', $settings['home_seo_right_title'] ?? 'Keunggulan Pasang Iklan di Wismaindo') }}" class="w-full rounded-xl border-slate-300 bg-white focus:border-[#0194F3] focus:ring-[#0194F3]">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Konten Daftar Poin Kolom Kanan (HTML / Rich Text)</label>
+                            <textarea name="home_seo_right_content" rows="6" class="w-full rounded-xl border-slate-300 bg-white font-mono text-xs leading-relaxed focus:border-[#0194F3] focus:ring-[#0194F3]">{{ old('home_seo_right_content', $settings['home_seo_right_content'] ?? '<ul class="space-y-2 list-disc pl-5">
+    <li><strong>Gratis &amp; Cepat Tayang:</strong> Nikmati kemudahan <a href="/dijual" class="text-[#0194F3] font-semibold hover:underline">iklan jual properti gratis</a> dan <a href="/disewakan" class="text-[#0194F3] font-semibold hover:underline">sewa properti</a> langsung terhubung ke WhatsApp calon pembeli.</li>
+    <li><strong>Lengkap untuk Properti, Barang &amp; Jasa:</strong> Kelola katalog <a href="/properti" class="text-[#0194F3] font-semibold hover:underline">properti Indonesia</a> serta <a href="/barang-dan-jasa" class="text-[#0194F3] font-semibold hover:underline">jual beli barang &amp; jasa</a> dalam satu akun terpadu.</li>
+    <li><strong>Fitur Pendukung Lengkap:</strong> Dilengkapi <a href="/simulasi" class="text-[#0194F3] font-semibold hover:underline">Simulasi KPR</a>, <a href="/kemampuan-cicilan" class="text-[#0194F3] font-semibold hover:underline">Cek Kemampuan Cicilan</a>, serta <a href="/artikel" class="text-[#0194F3] font-semibold hover:underline">panduan &amp; tips properti</a>.</li>
+</ul>') }}</textarea>
+                            <p class="text-xs text-slate-500 mt-1">Gunakan <code>&lt;ul class="space-y-2 list-disc pl-5"&gt;&lt;li&gt;...&lt;/li&gt;&lt;/ul&gt;</code> untuk daftar poin rapi beserta internal link.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="mt-8 flex justify-end">
-                <button type="submit" class="bg-[#0194F3] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-600">Simpan SEO</button>
+                <button type="submit" class="bg-[#0194F3] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-600">Simpan SEO &amp; Konten Beranda</button>
             </div>
         </div>
 
@@ -146,7 +208,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">Google Client Secret</label>
-                        <input type="password" name="google_client_secret" value="{{ old('google_client_secret', $settings['google_client_secret'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                        <input type="password" name="google_client_secret" value="" autocomplete="new-password" placeholder="{{ !empty($settings['google_client_secret']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                     </div>
                     <div class="mt-2 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
                         <p class="text-sm font-bold text-blue-800 mb-1"><i data-lucide="info" class="w-4 h-4 inline-block mr-1"></i> Authorized Redirect URI</p>
@@ -193,7 +255,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-600 mb-2">Meta App Secret (FB/IG)</label>
-                            <input type="password" name="meta_app_secret" value="{{ old('meta_app_secret', $settings['meta_app_secret'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                            <input type="password" name="meta_app_secret" value="" autocomplete="new-password" placeholder="{{ !empty($settings['meta_app_secret']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
@@ -203,7 +265,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-600 mb-2">Threads App Secret</label>
-                            <input type="password" name="threads_app_secret" value="{{ old('threads_app_secret', $settings['threads_app_secret'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                            <input type="password" name="threads_app_secret" value="" autocomplete="new-password" placeholder="{{ !empty($settings['threads_app_secret']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                         </div>
                     </div>
                     <p class="text-xs text-slate-500 mt-1">Digunakan untuk fitur Autopost ke halaman Facebook, Instagram Business, dan Threads.</p>
@@ -243,6 +305,118 @@
             </div>
         </div>
 
+        <!-- TAB: SLOT IKLAN -->
+        <div x-show="tab === 'ad_slots'" x-cloak class="p-6">
+            <div class="max-w-4xl space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-lg font-extrabold text-slate-800 mb-2">Pengaturan Slot Iklan Deskripsi (Semua Kategori Listing)</h3>
+                    <p class="text-sm text-slate-500 mb-6">
+                        Tempelkan kode iklan (Google AdSense, script network iklan lain, atau tag HTML banner) di bawah ini. Pengaturan ini berlaku secara global untuk halaman detail listing kategori <strong>Properti</strong>, <strong>Barang</strong>, dan <strong>Jasa</strong>. Kosongkan field jika tidak ingin menampilkan iklan pada posisi tersebut.
+                    </p>
+
+                    <div class="grid grid-cols-1 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <label for="ad_slot_description_middle" class="block text-sm font-bold text-slate-700">
+                                Slot Iklan Tengah Deskripsi (Setelah Paragraf ke-2)
+                            </label>
+                            <textarea
+                                id="ad_slot_description_middle"
+                                name="ad_slot_description_middle"
+                                rows="6"
+                                class="w-full rounded-xl border-slate-300 font-mono text-sm focus:border-[#0194F3] focus:ring-[#0194F3]"
+                                placeholder="<!-- Contoh Google AdSense / HTML Banner -->&#10;<ins class=&quot;adsbygoogle&quot; style=&quot;display:block&quot; data-ad-client=&quot;ca-pub-xxxx&quot; data-ad-slot=&quot;xxxx&quot;></ins>&#10;<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
+                            >{{ old('ad_slot_description_middle', $settings['ad_slot_description_middle'] ?? '') }}</textarea>
+                            <p class="text-xs text-slate-500">
+                                Muncul otomatis tepat setelah paragraf ke-2 pada deskripsi listing (hanya tampil jika deskripsi memiliki minimal 2 paragraf).
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <label for="ad_slot_description_bottom" class="block text-sm font-bold text-slate-700">
+                                Slot Iklan Bawah Deskripsi (Setelah Akhir Deskripsi)
+                            </label>
+                            <textarea
+                                id="ad_slot_description_bottom"
+                                name="ad_slot_description_bottom"
+                                rows="6"
+                                class="w-full rounded-xl border-slate-300 font-mono text-sm focus:border-[#0194F3] focus:ring-[#0194F3]"
+                                placeholder="<!-- Contoh Google AdSense / HTML Banner -->&#10;<div class=&quot;banner&quot;><a href=&quot;...&quot;><img src=&quot;...&quot; alt=&quot;Banner&quot;></a></div>"
+                            >{{ old('ad_slot_description_bottom', $settings['ad_slot_description_bottom'] ?? '') }}</textarea>
+                            <p class="text-xs text-slate-500">
+                                Muncul otomatis tepat setelah paragraf terakhir deskripsi (sebelum bagian fasilitas/info tambahan berikutnya).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                        <button type="submit" class="bg-[#0194F3] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-600">Simpan Slot Iklan</button>
+                    </div>
+                </div>
+
+                <!-- CARD: IKLAN DIDALAM ARTIKEL -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-lg font-extrabold text-slate-800 mb-2">Iklan didalam artikel</h3>
+                    <p class="text-sm text-slate-500 mb-6">
+                        Atur 3 slot iklan otomatis (Google AdSense, script HTML/JS, atau banner) yang didistribusikan secara proporsional di dalam seluruh halaman detail artikel/blog. Kosongkan field tertentu jika slot tersebut tidak ingin ditampilkan.
+                    </p>
+
+                    <div class="grid grid-cols-1 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <label for="ad_slot_article_1" class="block text-sm font-bold text-slate-700">
+                                Slot Iklan Artikel 1 (Setelah Paragraf ke-2)
+                            </label>
+                            <textarea
+                                id="ad_slot_article_1"
+                                name="ad_slot_article_1"
+                                rows="5"
+                                class="w-full rounded-xl border-slate-300 font-mono text-sm focus:border-[#0194F3] focus:ring-[#0194F3]"
+                                placeholder="<!-- Contoh Google AdSense In-Article / HTML Banner -->&#10;<ins class=&quot;adsbygoogle&quot; style=&quot;display:block; text-align:center;&quot; data-ad-layout=&quot;in-article&quot; data-ad-format=&quot;fluid&quot; data-ad-client=&quot;ca-pub-xxxx&quot; data-ad-slot=&quot;xxxx&quot;></ins>&#10;<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
+                            >{{ old('ad_slot_article_1', $settings['ad_slot_article_1'] ?? '') }}</textarea>
+                            <p class="text-xs text-slate-500">
+                                Muncul otomatis setelah paragraf ke-2 apabila artikel memiliki minimal 3 paragraf.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <label for="ad_slot_article_2" class="block text-sm font-bold text-slate-700">
+                                Slot Iklan Artikel 2 (Pertengahan Artikel)
+                            </label>
+                            <textarea
+                                id="ad_slot_article_2"
+                                name="ad_slot_article_2"
+                                rows="5"
+                                class="w-full rounded-xl border-slate-300 font-mono text-sm focus:border-[#0194F3] focus:ring-[#0194F3]"
+                                placeholder="<!-- Contoh Google AdSense In-Article / HTML Banner -->&#10;<ins class=&quot;adsbygoogle&quot; style=&quot;display:block; text-align:center;&quot; data-ad-layout=&quot;in-article&quot; data-ad-format=&quot;fluid&quot; data-ad-client=&quot;ca-pub-xxxx&quot; data-ad-slot=&quot;xxxx&quot;></ins>&#10;<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
+                            >{{ old('ad_slot_article_2', $settings['ad_slot_article_2'] ?? '') }}</textarea>
+                            <p class="text-xs text-slate-500">
+                                Muncul otomatis di sekitar pertengahan isi artikel (~50% total paragraf, minimal setelah paragraf ke-4 agar tidak bentrok dengan Slot 1).
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <label for="ad_slot_article_3" class="block text-sm font-bold text-slate-700">
+                                Slot Iklan Artikel 3 (Akhir Artikel)
+                            </label>
+                            <textarea
+                                id="ad_slot_article_3"
+                                name="ad_slot_article_3"
+                                rows="5"
+                                class="w-full rounded-xl border-slate-300 font-mono text-sm focus:border-[#0194F3] focus:ring-[#0194F3]"
+                                placeholder="<!-- Contoh Google AdSense / HTML Banner -->&#10;<div class=&quot;banner&quot;><a href=&quot;...&quot;><img src=&quot;...&quot; alt=&quot;Banner&quot;></a></div>"
+                            >{{ old('ad_slot_article_3', $settings['ad_slot_article_3'] ?? '') }}</textarea>
+                            <p class="text-xs text-slate-500">
+                                Muncul otomatis tepat setelah paragraf terakhir konten artikel (sebelum bagian tag dan artikel terkait).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                        <button type="submit" class="bg-[#0194F3] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-600">Simpan Iklan Artikel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- TAB 4: PEMBAYARAN -->
         <div x-show="tab === 'pembayaran'" x-cloak class="p-6">
             <h3 class="text-lg font-extrabold text-slate-800 mb-4">Integrasi Payment Gateway</h3>
@@ -267,15 +441,15 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">Merchant Code</label>
-                        <input type="text" name="tripay_merchant_code" value="{{ old('tripay_merchant_code', $settings['tripay_merchant_code'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                        <input type="text" name="tripay_merchant_code" value="{{ old('tripay_merchant_code', $settings['tripay_merchant_code'] ?? '') }}" autocomplete="off" data-lpignore="true" data-1p-ignore class="w-full rounded-xl border-slate-300">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">API Key</label>
-                        <input type="password" name="tripay_api_key" value="{{ old('tripay_api_key', $settings['tripay_api_key'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                        <input type="password" name="tripay_api_key" value="" autocomplete="new-password" data-lpignore="true" data-1p-ignore placeholder="{{ !empty($settings['tripay_api_key']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">Private Key</label>
-                        <input type="password" name="tripay_private_key" value="{{ old('tripay_private_key', $settings['tripay_private_key'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                        <input type="password" name="tripay_private_key" value="" autocomplete="new-password" data-lpignore="true" data-1p-ignore placeholder="{{ !empty($settings['tripay_private_key']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                     </div>
                     <div class="mt-2 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
                         <p class="text-sm font-bold text-blue-800 mb-1"><i data-lucide="info" class="w-4 h-4 inline-block mr-1"></i> Informasi Webhook Tripay</p>
@@ -295,12 +469,12 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">Secret API Key Xendit</label>
-                        <input type="password" name="xendit_api_key" value="{{ old('xendit_api_key', $settings['xendit_api_key'] ?? '') }}" class="w-full rounded-xl border-slate-300" placeholder="xnd_production_... / xnd_development_...">
+                        <input type="password" name="xendit_api_key" value="" autocomplete="new-password" data-lpignore="true" data-1p-ignore class="w-full rounded-xl border-slate-300" placeholder="{{ !empty($settings['xendit_api_key']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : 'xnd_production_... / xnd_development_...' }}">
                         <p class="text-xs text-slate-500 mt-1">Sistem otomatis mendeteksi Sandbox/Live dari prefix API Key Anda.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-600 mb-2">Callback Verification Token (Webhook)</label>
-                        <input type="password" name="xendit_callback_token" value="{{ old('xendit_callback_token', $settings['xendit_callback_token'] ?? '') }}" class="w-full rounded-xl border-slate-300">
+                        <input type="password" name="xendit_callback_token" value="" autocomplete="new-password" data-lpignore="true" data-1p-ignore placeholder="{{ !empty($settings['xendit_callback_token']) ? '•••••••• tersimpan (kosongkan jika tidak diubah)' : '' }}" class="w-full rounded-xl border-slate-300">
                         <p class="text-xs text-slate-500 mt-1">Dapatkan token ini di menu Callbacks pada dashboard Xendit untuk meningkatkan keamanan verifikasi Webhook.</p>
                     </div>
                     <div class="mt-2 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
@@ -405,6 +579,22 @@
         </div>
     </div>
 
+    <!-- TAB 4: TEST KONEKSI / REFRESH CHANNEL PG (Outside Main Form) -->
+    <div x-show="tab === 'pembayaran'" x-cloak class="px-6 pb-6">
+        <div class="max-w-4xl bg-emerald-50/60 p-5 rounded-xl border border-emerald-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h4 class="font-bold text-slate-800 text-sm">Test Koneksi / Refresh Channel Payment Gateway</h4>
+                <p class="text-xs text-slate-600 mt-1">Menghapus cache daftar channel (60 menit) lalu mengambil ulang dari Tripay/Xendit menggunakan kredensial tersimpan. Jika gagal, pesan error asli dari penyedia (mis. API Key salah / IP belum di-whitelist) akan ditampilkan.</p>
+            </div>
+            <form method="POST" action="{{ route('admin.settings.payment.test') }}">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700 text-sm shadow-sm">
+                    <i data-lucide="plug-zap" class="w-4 h-4"></i> Test Koneksi &amp; Refresh Channel PG
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- TAB 4: OFFLINE PAYMENT (Outside Main Form) -->
     <div x-show="tab === 'pembayaran'" x-cloak class="p-6 border-t-4 border-slate-100 bg-slate-50/50">
         <h3 class="text-lg font-extrabold text-slate-800 mb-2">Pengaturan Pembayaran Offline</h3>
@@ -414,8 +604,10 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 mb-8 shadow-sm">
             <h4 class="font-bold text-sm text-slate-800 mb-2">Kode Unik Transfer Manual</h4>
             <p class="text-xs text-slate-500 mb-4">Total transfer = total invoice + kode unik (contoh: 1.500.000 &rarr; 1.500.198).</p>
-            <form action="{{ route('admin.settings.general.save') }}" method="POST">
+            <form action="{{ route('admin.settings.general.save') }}" method="POST" autocomplete="off">
                 @csrf
+                <input type="hidden" name="_section" value="offline_code">
+                <input type="hidden" name="_active_tab" value="pembayaran">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start mb-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-1">Min</label>

@@ -37,8 +37,7 @@ class ListingCategoryController extends Controller
         $validated['slug'] = Str::slug($validated['name']);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('public/categories');
-            $validated['photo'] = Storage::url($path);
+            $validated['photo'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('photo'), 'categories', 800, 82);
         }
 
         ListingCategory::create($validated);
@@ -64,8 +63,7 @@ class ListingCategoryController extends Controller
             if ($listingCategory->photo) {
                 Storage::delete(str_replace('/storage/', 'public/', $listingCategory->photo));
             }
-            $path = $request->file('photo')->store('public/categories');
-            $validated['photo'] = Storage::url($path);
+            $validated['photo'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('photo'), 'categories', 800, 82);
         }
 
         $listingCategory->update($validated);

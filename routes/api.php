@@ -45,8 +45,8 @@ Route::match(['GET', 'HEAD'], '/webhooks/tripay', function () {
 Route::prefix('v1')->namespace('App\Http\Controllers\Api\V1')->group(function () {
 
     // Auth
-    Route::post('/register', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'register']);
-    Route::post('/login', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'login']);
+    Route::post('/register', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/login', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'login'])->middleware('throttle:10,1');
 
     Route::post('/auth/register-partner', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'registerPartner'])->middleware('throttle:5,1');
     Route::post('/auth/forgot-password', [App\Http\Controllers\Api\V1\MobileAuthController::class, 'forgotPassword'])->middleware('throttle:5,1');

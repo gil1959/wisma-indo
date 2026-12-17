@@ -107,12 +107,14 @@
       {{-- MAIL/NOTIFICATION ICON --}}
       @auth
       @php
-          $unreadCount = auth()->user()->unreadNotifications->count();
+          $unreadCount = auth()->user()->unreadNotifications()->count();
       @endphp
-      <a href="{{ route('user.notifications.index') }}" class="relative p-2 text-slate-600 hover:text-[#0194F3] transition">
+      <a href="{{ route('user.notifications.index') }}" class="relative p-2 text-slate-600 hover:text-[#0194F3] transition" title="Notifikasi{{ $unreadCount > 0 ? ' (' . $unreadCount . ' belum dibaca)' : '' }}">
         <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         @if($unreadCount > 0)
-            <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
+            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full border-2 border-white flex items-center justify-center leading-none">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+            </span>
         @endif
       </a>
       @endauth

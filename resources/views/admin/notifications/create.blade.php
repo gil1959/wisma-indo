@@ -4,8 +4,8 @@
 <div class="p-6 max-w-4xl mx-auto">
     <div class="flex items-center gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Kirim Notifikasi</h1>
-            <p class="text-slate-500 text-sm">Kirim pesan pemberitahuan kepada user.</p>
+            <h1 class="text-2xl font-bold text-slate-800">Kirim Notifikasi (In-App + Email)</h1>
+            <p class="text-slate-500 text-sm">Kirim pemberitahuan sekaligus ke lonceng akun user dan email terdaftar (HTML + Plain-Text anti-spam).</p>
         </div>
     </div>
 
@@ -15,16 +15,41 @@
         </div>
     @endif
 
+    @if(session('warning'))
+        <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-800">
+            {{ session('warning') }}
+        </div>
+    @endif
+
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <form action="{{ route('admin.notifications.store') }}" method="POST" enctype="multipart/form-data" x-data="{ target: 'all', imagePreview: null, fileChosen(e) { if(e.target.files.length) this.imagePreview = URL.createObjectURL(e.target.files[0]) } }">
+        <form action="{{ route('admin.notifications.store') }}" method="POST" enctype="multipart/form-data" x-data="{ target: '{{ old('target', 'all') }}', imagePreview: null, fileChosen(e) { if(e.target.files.length) this.imagePreview = URL.createObjectURL(e.target.files[0]) } }">
             @csrf
-            
+            <input type="hidden" name="send_email_control" value="1">
+
+            <div class="mb-6 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Saluran Pengiriman Sinkron</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Notifikasi otomatis masuk ke lonceng akun user &amp; dikirim ke inbox email aktif menggunakan header anti-spam (<code>From</code> resmi, <code>Reply-To</code>, <code>List-Unsubscribe</code>, multipart HTML + Plain-Text).</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-full">
+                            <i data-lucide="bell" class="w-3.5 h-3.5"></i> In-App Akun User (Aktif)
+                        </span>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1.5 rounded-full">
+                            <input type="checkbox" name="send_email" value="1" checked class="w-4 h-4 rounded text-[#0194F3] border-slate-300 focus:ring-[#0194F3]">
+                            <span>Kirim Email ke User</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
             <div class="mb-6">
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Penerima</label>
-                <div class="flex gap-4">
+                <div class="flex flex-wrap gap-4">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="target" value="all" x-model="target" class="w-4 h-4 text-[#0194F3] border-slate-300 focus:ring-[#0194F3]">
-                        <span class="text-sm font-medium text-slate-700">Semua User</span>
+                        <span class="text-sm font-medium text-slate-700">Semua User ({{ number_format($totalUsers ?? count($users)) }} akun)</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="target" value="specific" x-model="target" class="w-4 h-4 text-[#0194F3] border-slate-300 focus:ring-[#0194F3]">
@@ -53,6 +78,13 @@
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Pesan Notifikasi</label>
                 <textarea name="message" id="editor" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:border-[#0194F3] focus:ring-1 focus:ring-[#0194F3] outline-none transition h-40" placeholder="Ketik pesan Anda di sini...">{{ old('message') }}</textarea>
                 @error('message') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Tautan Aksi / URL Tujuan (Opsional)</label>
+                <input type="url" name="url" value="{{ old('url') }}" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:border-[#0194F3] focus:ring-1 focus:ring-[#0194F3] outline-none transition" placeholder="https://wismaindo.com/properti (kosongkan untuk mengarah ke halaman Notifikasi user)">
+                <p class="text-xs text-slate-400 mt-1">Digunakan pada tombol aksi di email dan detail notifikasi akun user.</p>
+                @error('url') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="mb-8">

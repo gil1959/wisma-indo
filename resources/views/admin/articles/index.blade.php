@@ -2,8 +2,23 @@
 @section('title', 'Daftar Artikel')
 @section('page-title', 'Daftar Artikel')
 @section('content')
-<div class="mb-4 flex justify-end">
-    <a href="{{ route('admin.articles.create') }}" class="bg-[#0194F3] text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-600 flex items-center gap-2">
+@if(session('success'))
+<div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900 font-bold text-sm">
+    {{ session('success') }}
+</div>
+@endif
+
+@if(session('error'))
+<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-900 font-bold text-sm">
+    {{ session('error') }}
+</div>
+@endif
+
+<div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+    <a href="{{ route('admin.articles.import') }}" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 transition flex items-center gap-2 shadow-sm">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i> Import dari SEOWriting / Markdown
+    </a>
+    <a href="{{ route('admin.articles.create') }}" class="bg-[#0194F3] text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-600 transition flex items-center gap-2 shadow-sm">
         <i data-lucide="plus" class="w-4 h-4"></i> Tambah Artikel
     </a>
 </div>

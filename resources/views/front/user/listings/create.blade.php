@@ -74,6 +74,8 @@
                 </div>
             </div>
 
+            @include('shared.listing-seo-section', ['kategori' => $kategori])
+
             {{-- HARGA & KEUANGAN --}}
             <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">

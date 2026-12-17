@@ -43,8 +43,8 @@ class HomeSettingController extends Controller
             if ($old && str_starts_with($old, '/storage/')) {
                 Storage::delete(str_replace('/storage/', 'public/', $old));
             }
-            $path = $request->file('home_hero_bg_image')->store('public/settings');
-            Setting::updateOrCreate(['key' => 'home_hero_bg_image'], ['value' => Storage::url($path)]);
+            $heroUrl = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('home_hero_bg_image'), 'settings', 1600, 82);
+            Setting::updateOrCreate(['key' => 'home_hero_bg_image'], ['value' => $heroUrl]);
         }
 
         $textKeys = ['hero_title', 'hero_subtitle', 'cta_title', 'cta_subtitle', 'cta_button_text', 'cta_button_link'];
@@ -118,8 +118,8 @@ class HomeSettingController extends Controller
                 if ($old && str_starts_with($old, '/storage/')) {
                     Storage::delete(str_replace('/storage/', 'public/', $old));
                 }
-                $path = $request->file($iconKey)->store('public/settings');
-                Setting::updateOrCreate(['key' => $iconKey], ['value' => Storage::url($path)]);
+                $iconUrl = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file($iconKey), 'settings', 512, 82);
+                Setting::updateOrCreate(['key' => $iconKey], ['value' => $iconUrl]);
             }
         }
 
@@ -139,8 +139,7 @@ class HomeSettingController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['order'] = $validated['order'] ?? 0;
-        $path = $request->file('image')->store('public/home_banners');
-        $validated['image'] = Storage::url($path);
+        $validated['image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('image'), 'home_banners', 1600, 82);
 
         HomeBanner::create($validated);
         return back()->with('success', 'Banner berhasil ditambahkan.');
@@ -163,8 +162,7 @@ class HomeSettingController extends Controller
             if ($banner->image) {
                 Storage::delete(str_replace('/storage/', 'public/', $banner->image));
             }
-            $path = $request->file('image')->store('public/home_banners');
-            $validated['image'] = Storage::url($path);
+            $validated['image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('image'), 'home_banners', 1600, 82);
         }
 
         $banner->update($validated);
@@ -194,8 +192,7 @@ class HomeSettingController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['order'] = $validated['order'] ?? 0;
-        $path = $request->file('icon_image')->store('public/home_buttons');
-        $validated['icon_image'] = Storage::url($path);
+        $validated['icon_image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('icon_image'), 'home_buttons', 512, 82);
 
         HomeButton::create($validated);
         return back()->with('success', 'Tombol berhasil ditambahkan.');
@@ -219,8 +216,7 @@ class HomeSettingController extends Controller
             if ($button->icon_image) {
                 Storage::delete(str_replace('/storage/', 'public/', $button->icon_image));
             }
-            $path = $request->file('icon_image')->store('public/home_buttons');
-            $validated['icon_image'] = Storage::url($path);
+            $validated['icon_image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('icon_image'), 'home_buttons', 512, 82);
         }
 
         $button->update($validated);
@@ -250,8 +246,7 @@ class HomeSettingController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['order'] = $validated['order'] ?? 0;
-        $path = $request->file('image')->store('public/home_locations');
-        $validated['image'] = Storage::url($path);
+        $validated['image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('image'), 'home_locations', 1200, 82);
 
         HomeLocation::create($validated);
         return back()->with('success', 'Lokasi berhasil ditambahkan.');
@@ -275,8 +270,7 @@ class HomeSettingController extends Controller
             if ($location->image) {
                 Storage::delete(str_replace('/storage/', 'public/', $location->image));
             }
-            $path = $request->file('image')->store('public/home_locations');
-            $validated['image'] = Storage::url($path);
+            $validated['image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('image'), 'home_locations', 1200, 82);
         }
 
         $location->update($validated);
@@ -305,8 +299,7 @@ class HomeSettingController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('public/testimonials');
-            $data['avatar'] = Storage::url($path);
+            $data['avatar'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('avatar'), 'testimonials', 512, 82);
         }
 
         $data['is_active'] = $request->has('is_active');
@@ -331,8 +324,7 @@ class HomeSettingController extends Controller
             if ($testimonial->avatar) {
                 Storage::delete(str_replace('/storage/', 'public/', $testimonial->avatar));
             }
-            $path = $request->file('avatar')->store('public/testimonials');
-            $data['avatar'] = Storage::url($path);
+            $data['avatar'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('avatar'), 'testimonials', 512, 82);
         }
 
         $data['is_active'] = $request->has('is_active');
@@ -360,8 +352,7 @@ class HomeSettingController extends Controller
         ]);
 
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store('public/bank_partners');
-            $data['logo'] = Storage::url($path);
+            $data['logo'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('logo'), 'bank_partners', 800, 82);
         }
 
         $data['is_active'] = $request->has('is_active');
@@ -383,8 +374,7 @@ class HomeSettingController extends Controller
             if ($bankPartner->logo) {
                 Storage::delete(str_replace('/storage/', 'public/', $bankPartner->logo));
             }
-            $path = $request->file('logo')->store('public/bank_partners');
-            $data['logo'] = Storage::url($path);
+            $data['logo'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('logo'), 'bank_partners', 800, 82);
         }
 
         $data['is_active'] = $request->has('is_active');

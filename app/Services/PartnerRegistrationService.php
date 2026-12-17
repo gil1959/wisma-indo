@@ -27,9 +27,16 @@ class PartnerRegistrationService
                 $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'], 'password' => Hash::make($data['password'])]);
                 $user->assignRole('user');
                 $registration = PartnerRegistration::create(['user_id' => $user->id, 'ktp_file' => 'pending', 'foto_file' => null, 'status' => 'pending']);
+                $webpService = app(ImageWebpService::class);
                 foreach (['ktp_file', 'nib_file', 'foto_file', 'npwp_file', 'lisensi_file'] as $field) {
                     if ($request->hasFile($field)) {
-                        $path = $request->file($field)->store('partners/' . $registration->id, 'public');
+                        $uploaded = $request->file($field);
+                        $ext = strtolower((string) $uploaded->getClientOriginalExtension());
+                        if ($ext === 'pdf') {
+                            $path = $uploaded->store('partners/' . $registration->id, 'public');
+                        } else {
+                            $path = $webpService->store($uploaded, 'partners/' . $registration->id, 1600, 82);
+                        }
                         if (!$path) throw new \RuntimeException('Dokumen tidak dapat disimpan.');
                         $paths[] = $path;
                         $registration->$field = 'storage/' . $path;

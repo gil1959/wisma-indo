@@ -23,15 +23,14 @@ class ProfileController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'avatar'   => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048']
+            'avatar'   => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:2048']
         ]);
 
         if ($request->hasFile('avatar')) {
             if ($user->avatar && file_exists(public_path($user->avatar))) {
                 @unlink(public_path($user->avatar));
             }
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar = '/storage/' . $path;
+            $user->avatar = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('avatar'), 'avatars', 800, 82);
         }
 
         if (!empty($data['password'])) {

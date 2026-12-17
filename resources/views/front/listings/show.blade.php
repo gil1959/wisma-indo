@@ -1,5 +1,100 @@
 @extends('layouts.front')
 
+@php
+    $listingSeoService = app(\App\Services\ListingSeoService::class);
+    $listingMetaTitle = trim((string) ($listing->seo_title ?? '')) !== ''
+        ? $listing->seo_title
+        : $listingSeoService->generateSeoTitle($listing->toArray());
+    $listingMetaDesc = trim((string) ($listing->meta_description ?? '')) !== ''
+        ? $listing->meta_description
+        : $listingSeoService->generateMetaDescription($listing->toArray());
+    $listingMetaKeywords = trim((string) ($listing->meta_keywords ?? '')) !== ''
+        ? $listing->meta_keywords
+        : $listingSeoService->generateMetaKeywords($listing->toArray(), optional($listing->listingCategory)->name);
+@endphp
+
+@section('meta_title', $listingMetaTitle)
+@section('meta_description', $listingMetaDesc)
+@section('meta_keywords', $listingMetaKeywords)
+@if($listing->cover_image)
+    @section('seo_image', asset($listing->cover_image))
+@endif
+
+@php
+    $schemaType = $listing->type === 'property' ? 'RealEstateListing' : ($listing->type === 'goods' ? 'Product' : 'Service');
+    $schemaCategoryLabel = $listing->type === 'property' ? 'Properti' : ($listing->type === 'goods' ? 'Barang' : 'Jasa');
+    $schemaCategoryUrl = route($listing->type === 'property' ? 'properti' : 'barangjasa');
+    $schemaImages = [];
+    if ($listing->cover_image) {
+        $schemaImages[] = asset($listing->cover_image);
+    }
+    foreach ($listing->images as $sImg) {
+        $schemaImages[] = asset($sImg->image_path);
+    }
+    if (empty($schemaImages)) {
+        $schemaImages[] = asset('images/logo.png');
+    }
+
+    $listingEntity = [
+        '@type' => $schemaType,
+        '@id' => url()->current() . '#listing',
+        'name' => $listing->title,
+        'description' => $listingMetaDesc,
+        'url' => url()->current(),
+        'image' => $schemaImages,
+        'offers' => [
+            '@type' => 'Offer',
+            'price' => (float) ($listing->price ?? 0),
+            'priceCurrency' => $listing->currency ?: 'IDR',
+            'availability' => $listing->status === 'tersedia' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'url' => url()->current(),
+        ],
+    ];
+    if ($listing->location || $listing->address) {
+        $listingEntity['areaServed'] = $listing->location ?: $listing->address;
+    }
+    if ($listing->user) {
+        $listingEntity['seller'] = [
+            '@type' => 'Person',
+            'name' => $listing->user->name,
+        ];
+    }
+
+    $listingSchemaGraph = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            $listingEntity,
+            [
+                '@type' => 'BreadcrumbList',
+                '@id' => url()->current() . '#breadcrumb',
+                'itemListElement' => [
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 1,
+                        'name' => 'WismaIndo',
+                        'item' => route('home'),
+                    ],
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 2,
+                        'name' => $schemaCategoryLabel,
+                        'item' => $schemaCategoryUrl,
+                    ],
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 3,
+                        'name' => $listing->title,
+                        'item' => url()->current(),
+                    ],
+                ],
+            ],
+        ],
+    ];
+@endphp
+@push('json_ld')
+<script type="application/ld+json">{!! json_encode($listingSchemaGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+
 @section('content')
 
 @php
@@ -251,7 +346,13 @@
                 {{-- Deskripsi --}}
                 <div class="mb-6 pt-5 border-t border-slate-100">
                     <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Deskripsi</p>
-                    <div class="prose prose-sm prose-slate max-w-none text-slate-600 leading-relaxed">{!! $listing->description !!}</div>
+                    <div class="prose prose-sm prose-slate max-w-none text-slate-600 leading-relaxed">
+                        <x-description-with-ads
+                            :description="$listing->description"
+                            :middle-ad="$siteSettings['ad_slot_description_middle'] ?? ''"
+                            :bottom-ad="$siteSettings['ad_slot_description_bottom'] ?? ''"
+                        />
+                    </div>
                 </div>
 
                 {{-- Fasilitas --}}
@@ -504,7 +605,7 @@
                         @foreach($userListings as $uItem)
                         <a href="{{ $uItem->url }}" class="group bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:border-[#0194F3]/30 transition-all duration-300 flex flex-col">
                             <div class="relative overflow-hidden bg-slate-100" style="aspect-ratio:4/3;">
-                                @if($uItem->cover_image)<img src="{{ asset($uItem->cover_image) }}" alt="{{ $uItem->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                @if($uItem->cover_image)<img src="{{ asset($uItem->cover_image) }}" alt="{{ $uItem->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 @else<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="image" style="width:40px;height:40px;"></i></div>@endif
                                 <div class="absolute top-3 left-3"><span class="px-2 py-1 bg-white/90 backdrop-blur-sm text-slate-700 text-xs font-bold rounded-lg capitalize">{{ $uItem->listingCategory->name ?? '' }}</span></div>
                             </div>
@@ -542,7 +643,7 @@
             @foreach($relatedListings as $item)
             <a href="{{ $item->url }}" class="group bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:border-[#0194F3]/30 transition-all duration-300 flex flex-col">
                 <div class="relative overflow-hidden bg-slate-100" style="aspect-ratio:4/3;">
-                    @if($item->cover_image)<img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    @if($item->cover_image)<img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     @else<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="image" style="width:40px;height:40px;"></i></div>@endif
                     <div class="absolute top-3 left-3"><span class="px-2 py-1 bg-white/90 backdrop-blur-sm text-slate-700 text-xs font-bold rounded-lg capitalize">{{ $item->listingCategory->name ?? '' }}</span></div>
                 </div>
@@ -575,7 +676,7 @@
             @foreach($recommendedListings as $item)
             <a href="{{ $item->url }}" class="group bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl hover:border-[#0194F3]/30 transition-all duration-300 flex flex-col">
                 <div class="relative overflow-hidden bg-slate-100" style="aspect-ratio:4/3;">
-                    @if($item->cover_image)<img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    @if($item->cover_image)<img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     @else<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="image" style="width:40px;height:40px;"></i></div>@endif
                     <div class="absolute top-3 left-3"><span class="px-2 py-1 bg-white/90 backdrop-blur-sm text-slate-700 text-xs font-bold rounded-lg capitalize">{{ $item->listingCategory->name ?? '' }}</span></div>
                 </div>

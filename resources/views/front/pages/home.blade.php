@@ -1,5 +1,9 @@
 @extends('layouts.front')
 
+@section('meta_title', $siteSettings['seo_meta_title'] ?? 'Wismaindo - Situs Pasang Iklan Properti Gratis, Jual Beli Barang & Jasa Terbaik di Indonesia')
+@section('meta_description', $siteSettings['seo_meta_desc'] ?? 'Wismaindo adalah platform dan aplikasi iklan properti gratis terbaik di Indonesia. Pasang iklan jual properti rumah, perumahan, jual beli barang, hingga layanan jasa profesional dengan cepat laku tanpa biaya.')
+@section('meta_keywords', $siteSettings['seo_meta_keywords'] ?? 'situs pasang iklan gratis, platform iklan properti gratis, aplikasi iklan properti, iklan properti indonesia, pasang iklan cepat laku, pasang iklan jual beli, pasang iklan olx, pasang iklan rumah123, pasang iklan fb')
+
 @section('content')
 
 @php
@@ -360,7 +364,7 @@
                 <a href="{{ $listing->url }}" class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group flex flex-col h-full border border-slate-100">
                     <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
                         @if($listing->primary_image)
-                        <img src="{{ asset($listing->primary_image) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="{{ asset($listing->primary_image) }}" alt="{{ $listing->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         @else
                         <div class="w-full h-full flex items-center justify-center text-slate-300">
                             <i data-lucide="image" class="w-8 h-8"></i>
@@ -435,7 +439,7 @@
                 <a href="{{ $listing->url }}" class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group flex flex-col h-full border border-slate-100">
                     <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
                         @if($listing->primary_image)
-                        <img src="{{ asset($listing->primary_image) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="{{ asset($listing->primary_image) }}" alt="{{ $listing->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         @else
                         <div class="w-full h-full flex items-center justify-center text-slate-300">
                             <i data-lucide="image" class="w-8 h-8"></i>
@@ -503,7 +507,7 @@
                 <div>
                     <div class="flex items-center gap-3 mb-4">
                         @if($t->avatar)
-                            <img src="{{ asset($t->avatar) }}" alt="{{ $t->name }}" class="w-10 h-10 rounded-full object-cover border-2 border-slate-100">
+                            <img src="{{ asset($t->avatar) }}" alt="{{ $t->name }}" loading="lazy" class="w-10 h-10 rounded-full object-cover border-2 border-slate-100">
                         @else
                             <div class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center">
                                 <i data-lucide="user" class="w-5 h-5 text-slate-400"></i>
@@ -566,7 +570,7 @@
         <div x-ref="partnerContainer" class="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-2" style="scrollbar-width: none; -ms-overflow-style: none;">
             @foreach($bankPartners as $b)
             <div class="snap-start shrink-0 bg-white rounded-2xl border border-slate-100 py-4 px-6 md:py-5 md:px-8 shadow-sm hover:shadow-md transition duration-300 w-36 md:w-44 flex items-center justify-center group/logo">
-                <img src="{{ asset($b->logo) }}" alt="{{ $b->name }}" class="h-6 md:h-8 object-contain transition-transform duration-300 group-hover/logo:scale-110">
+                <img src="{{ asset($b->logo) }}" alt="{{ $b->name }}" loading="lazy" class="h-6 md:h-8 object-contain transition-transform duration-300 group-hover/logo:scale-110">
             </div>
             @endforeach
         </div>
@@ -584,6 +588,53 @@
 @endif
 
 
+
+{{-- RINGKASAN SEO PLATFORM WISMAINDO --}}
+@php
+    $homeSeoActive = (string) ($siteSettings['home_seo_active'] ?? '1') === '1';
+    $homeSeoTitle = trim((string) ($siteSettings['home_seo_title'] ?? '')) !== ''
+        ? $siteSettings['home_seo_title']
+        : 'Wismaindo — Situs Pasang Iklan Gratis untuk Properti, Barang & Jasa di Indonesia';
+    $homeSeoLeftDefault = '<p><strong>Wismaindo</strong> hadir sebagai <strong>platform iklan properti gratis</strong> sekaligus <strong>aplikasi iklan properti</strong> modern yang memudahkan pemilik rumah, developer perumahan, maupun agen memasarkan properti di seluruh Indonesia. Mulai dari iklan rumah dijual, apartemen disewakan, ruko strategis, hingga tanah kavling dapat ditayangkan secara praktis agar <strong>pasang iklan cepat laku</strong>.</p>'
+        . '<p>Selain fokus pada <strong>iklan properti Indonesia</strong>, Wismaindo juga menjadi <strong>situs pasang iklan gratis</strong> serbaguna untuk kebutuhan <strong>pasang iklan jual beli</strong> barang baru/bekas serta promosi layanan jasa profesional — menjadikannya alternatif praktis dan ramah pengguna selain <em>pasang iklan OLX</em>, <em>pasang iklan Rumah123</em>, maupun <em>pasang iklan FB</em>.</p>';
+    $homeSeoLeft = trim((string) ($siteSettings['home_seo_left_content'] ?? '')) !== ''
+        ? $siteSettings['home_seo_left_content']
+        : $homeSeoLeftDefault;
+    $homeSeoRightTitle = trim((string) ($siteSettings['home_seo_right_title'] ?? '')) !== ''
+        ? $siteSettings['home_seo_right_title']
+        : 'Keunggulan Pasang Iklan di Wismaindo';
+    $homeSeoRightDefault = '<ul class="space-y-2 list-disc pl-5">'
+        . '<li><strong>Gratis &amp; Cepat Tayang:</strong> Nikmati kemudahan <a href="' . route('dijual') . '" class="text-[#0194F3] font-semibold hover:underline">iklan jual properti gratis</a> dan <a href="' . route('disewakan') . '" class="text-[#0194F3] font-semibold hover:underline">sewa properti</a> langsung terhubung ke WhatsApp calon pembeli.</li>'
+        . '<li><strong>Lengkap untuk Properti, Barang &amp; Jasa:</strong> Kelola katalog <a href="' . route('properti') . '" class="text-[#0194F3] font-semibold hover:underline">properti Indonesia</a> serta <a href="' . route('barangjasa') . '" class="text-[#0194F3] font-semibold hover:underline">jual beli barang &amp; jasa</a> dalam satu akun terpadu.</li>'
+        . '<li><strong>Fitur Pendukung Lengkap:</strong> Dilengkapi <a href="' . route('simulasi') . '" class="text-[#0194F3] font-semibold hover:underline">Simulasi KPR</a>, <a href="' . route('simulasi.kemampuan') . '" class="text-[#0194F3] font-semibold hover:underline">Cek Kemampuan Cicilan</a>, serta <a href="' . route('articles') . '" class="text-[#0194F3] font-semibold hover:underline">panduan &amp; tips properti</a>.</li>'
+        . '</ul>';
+    $homeSeoRight = trim((string) ($siteSettings['home_seo_right_content'] ?? '')) !== ''
+        ? $siteSettings['home_seo_right_content']
+        : $homeSeoRightDefault;
+@endphp
+@if($homeSeoActive)
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-10">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-1.5 h-6 bg-[#0194F3] rounded-full inline-block shrink-0"></span>
+            <h2 class="text-lg md:text-2xl font-extrabold text-slate-800">
+                {{ $homeSeoTitle }}
+            </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
+            <div class="space-y-3">
+                {!! \App\Services\HtmlSanitizer::sanitizeUserHtml($homeSeoLeft) !!}
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-slate-800">{{ $homeSeoRightTitle }}</h3>
+                <div class="space-y-2">
+                    {!! \App\Services\HtmlSanitizer::sanitizeUserHtml($homeSeoRight) !!}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endif
 
 @endsection
 

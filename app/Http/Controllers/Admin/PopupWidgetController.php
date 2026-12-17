@@ -89,8 +89,7 @@ class PopupWidgetController extends Controller
                 Storage::disk('public')->delete($old);
             }
 
-            $path = $request->file('image')->store('popup-widgets', 'public');
-            $payload['image_path'] = '/storage/' . $path;
+            $payload['image_path'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('image'), 'popup-widgets', 1200, 82);
         }
 
         $widget->update($payload);

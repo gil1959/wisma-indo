@@ -52,8 +52,7 @@ class PageController extends Controller
         $data['is_active'] = $request->has('is_active');
 
         if ($request->hasFile('seo_image')) {
-            $seoPath = $request->file('seo_image')->store('public/pages/seo');
-            $data['seo_image'] = \Illuminate\Support\Facades\Storage::url($seoPath);
+            $data['seo_image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('seo_image'), 'pages/seo', 1200, 82);
         }
 
         if ($request->has('meta_keywords') && $request->meta_keywords) {
@@ -124,8 +123,7 @@ class PageController extends Controller
                 $oldPath = str_replace('/storage/', 'public/', $page->seo_image);
                 \Illuminate\Support\Facades\Storage::delete($oldPath);
             }
-            $path = $request->file('seo_image')->store('public/pages/seo');
-            $data['seo_image'] = \Illuminate\Support\Facades\Storage::url($path);
+            $data['seo_image'] = app(\App\Services\ImageWebpService::class)->storePublicUrl($request->file('seo_image'), 'pages/seo', 1200, 82);
         }
 
         if ($request->has('meta_keywords') && $request->meta_keywords) {

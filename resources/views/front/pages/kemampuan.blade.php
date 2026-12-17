@@ -1,15 +1,17 @@
 @extends('layouts.front')
 
-@section('title', 'Cek Kemampuan Cicilan KPR - ' . ($siteSettings['brand_name'] ?? 'Rumaindo'))
+@section('meta_title', 'Cek Kemampuan Cicilan KPR Rumah - Kalkulator Rasio KPR | Wismaindo')
+@section('meta_description', 'Hitung batas maksimal harga rumah dan plafon KPR sesuai penghasilan bulanan Anda. Temukan iklan properti rumah & iklan properti gratis dari agen properti terpercaya di Wismaindo.')
+@section('meta_keywords', 'cek kemampuan cicilan kpr, kalkulator kemampuan kpr, iklan properti rumah, iklan properti gratis, platform iklan properti gratis, iklan agen properti')
 
 @section('content')
-<div class="min-h-screen bg-slate-50 py-12">
+<div class="min-h-screen bg-slate-50 py-12 pt-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center mb-10">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4" style="font-family: 'Inter', sans-serif;">CEK KEMAMPUAN CICILAN</h1>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4" style="font-family: 'Inter', sans-serif;">Cek Kemampuan Cicilan KPR Rumah</h1>
             <p class="text-slate-600 max-w-2xl mx-auto text-sm md:text-base">
-                Hitung batas maksimal harga properti yang bisa Anda beli berdasarkan penghasilan dan pengeluaran bulanan Anda.
+                Hitung batas maksimal harga properti dan plafon KPR yang ideal berdasarkan penghasilan bersih, cicilan berjalan, dan uang muka (DP) yang Anda siapkan.
             </p>
         </div>
 
@@ -89,6 +91,19 @@
 
             </div>
         </div>
+
+        {{-- PENJELASAN SEO KEMAMPUAN CICILAN --}}
+        <section class="mt-12 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8">
+            <h2 class="text-xl font-extrabold text-slate-800 mb-3">Mengenal Rasio Kemampuan Cicilan KPR Sebelum Membeli Rumah</h2>
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <p>
+                    Dalam pengajuan Kredit Pemilikan Rumah (KPR), bank umumnya menerapkan rasio beban utang (<em>Debt Burden Ratio</em> / DBR) maksimal sebesar <strong>30% hingga 40%</strong> dari penghasilan bersih bulanan. Dengan kalkulator <strong>Cek Kemampuan Cicilan Wismaindo</strong>, Anda dapat langsung mengetahui plafon pinjaman dan estimasi harga rumah maksimal yang sesuai dengan profil finansial Anda.
+                </p>
+                <p>
+                    Setelah mengetahui rentang harga yang aman, Anda bisa langsung menelusuri ribuan <a href="{{ route('properti') }}" class="text-[#0194F3] font-semibold hover:underline">iklan properti rumah</a> dan <a href="{{ route('dijual') }}" class="text-[#0194F3] font-semibold hover:underline">iklan properti gratis</a> di <strong>platform iklan properti gratis</strong> Wismaindo, terhubung langsung dengan pemilik maupun jaringan <strong>iklan agen properti</strong> terpercaya, serta menghitung detail cicilannya di halaman <a href="{{ route('simulasi') }}" class="text-[#0194F3] font-semibold hover:underline">Simulasi KPR</a>.
+                </p>
+            </div>
+        </section>
     </div>
 </div>
 

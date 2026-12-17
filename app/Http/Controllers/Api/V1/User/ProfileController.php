@@ -102,7 +102,7 @@ class ProfileController extends Controller
             Storage::disk('public')->delete($user->avatar);
         }
 
-        $path = $request->file('avatar')->store('avatars', 'public');
+        $path = app(\App\Services\ImageWebpService::class)->store($request->file('avatar'), 'avatars', 800, 82);
         $user->avatar = $path;
         $user->save();
 
